@@ -1,5 +1,9 @@
 # Implementing Backends
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Full guide lives in-repo: [`docs/implementing-backends.md`](https://github.com/Limen-Neural/hybrid-fusion/blob/main/docs/implementing-backends.md) (also excluded from the crate package via `exclude = ["docs/"]` — read on GitHub).
 
 ## Summary contract

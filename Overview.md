@@ -1,5 +1,9 @@
 # Overview
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Wiki map for **Limen-Neural/hybrid-fusion**, grounded in package `main` @ `796ca41`.
 
 Devin org wiki (if available):  

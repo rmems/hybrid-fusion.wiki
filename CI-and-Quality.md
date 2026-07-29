@@ -1,5 +1,9 @@
 # CI and Quality
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 ## GitHub Actions (`.github/workflows/ci.yml`)
 
 Typical validate job: checkout (SHA-pinned where applicable), stable toolchain, fmt, clippy `-D warnings`, build, test (including all-features matrix as configured on main).

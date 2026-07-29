@@ -1,5 +1,9 @@
 # Sentry Telemetry
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Optional feature **`sentry`** (sentry-rust 0.34, reduced default features + rustls).
 
 ## What is captured
