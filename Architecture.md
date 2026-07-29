@@ -1,0 +1,46 @@
+# Architecture
+
+## Owns
+
+- Hybrid ANN → SNN **orchestration**
+- Projector: hidden states → bounded SNN stimuli
+- `HybridNetwork<T, S>` API and error boundaries
+- Config / output types
+- Optional Sentry capture policy (runtime vs validation)
+
+## Does not own
+
+| Concern | Crate |
+|---------|-------|
+| Tensor / transformer / MoE math | cortex-tensor |
+| GGUF parse / expert extract | engram-parser |
+| LIF / Izhikevich dynamics | neuromod |
+| SNN runtime / daemon | brainstem-daemon |
+| Critic / neuromod mapping | limbic-critic |
+| Sensory encoding | axon-encoder |
+
+**Default rule:** trait-only backends. Do not add concrete backend deps unless a tracked issue authorizes a temporary exception.
+
+## Forward data flow
+
+1. Validate `token_ids` (non-empty, ≤ `max_seq_len`)
+2. `hidden = transformer.hidden_states(token_ids)`
+3. Check 2-D hidden width vs `transformer.dim()`
+4. `embedding = mean-pool(hidden)` (reported separately)
+5. `stimuli = pool → resize → tanh` to `snn.num_channels()`
+6. `fired = snn.step(&stimuli, modulators.unwrap_or_default())`
+7. On SNN error: `telemetry::capture_error` then return
+8. Increment `global_step`, return `HybridOutput`
+
+Mean-pooling runs **twice** conceptually: once for `embedding`, once inside the projector for `stimuli`. Do not assume a single shared pooled vector.
+
+## Related
+
+- [HybridNetwork](HybridNetwork)
+- [Ecosystem](Ecosystem)
+
+---
+
+*Last updated: July 29, 2026*
+*Updated by: Grok Build: Grok 4.5*
+*Package tip reference: `796ca41` (main)*

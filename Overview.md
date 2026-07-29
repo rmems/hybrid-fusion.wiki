@@ -1,0 +1,34 @@
+# Overview
+
+Wiki map for **Limen-Neural/hybrid-fusion**, grounded in package `main` @ `796ca41`.
+
+Devin org wiki (if available):  
+https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/hybrid-fusion?branch=main
+
+## Page Map
+
+| Page | Purpose |
+|------|---------|
+| [Home](Home) | Intro |
+| [Getting Started](Getting-Started) | Install and run |
+| [Project Structure](Project-Structure) | Layout |
+| [Architecture](Architecture) | Boundaries |
+| [Traits](Traits) | Pluggable backends |
+| [HybridNetwork](HybridNetwork) | Forward pass |
+| [Projector](Projector) | Stimuli adapter |
+| [Tensor](Tensor) | Shape rules |
+| [Configs and Output](Configs-and-Output) | Types |
+| [Reference Backends](Reference-Backends) | Feature `backends` |
+| [Implementing Backends](Implementing-Backends) | Contract guide |
+| [Sentry Telemetry](Sentry-Telemetry) | Optional monitoring |
+| [Errors](Errors) | Error taxonomy |
+| [Testing](Testing) | Test matrix |
+| [CI and Quality](CI-and-Quality) | CI |
+| [Ecosystem](Ecosystem) | Sibling repos |
+| [Glossary](Glossary) | Terms |
+
+---
+
+*Last updated: July 29, 2026*
+*Updated by: Grok Build: Grok 4.5*
+*Package tip reference: `796ca41` (main)*

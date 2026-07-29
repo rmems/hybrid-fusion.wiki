@@ -1,0 +1,42 @@
+# Sentry Telemetry
+
+Optional feature **`sentry`** (sentry-rust 0.34, reduced default features + rustls).
+
+## What is captured
+
+| Path | Sentry? |
+|------|---------|
+| Validation (`InputLengthMismatch`, config dim mismatch) | **No** |
+| `snn.step` / backend runtime failures | **Yes** (`telemetry::capture_error`) |
+| App panics | Via client panic feature when initialized |
+
+## Init pattern
+
+Always use the **re-export** so library and app share one hub:
+
+```rust
+let _guard = hybrid_fusion::sentry::init((
+    std::env::var("SENTRY_DSN").unwrap_or_default(),
+    hybrid_fusion::sentry::ClientOptions {
+        release: hybrid_fusion::sentry::release_name!(),
+        ..Default::default()
+    },
+));
+```
+
+Hold `_guard` for process lifetime. Missing DSN → disabled transport.
+
+## Helpers
+
+`telemetry::capture_error(&err)` — no-op without feature.  
+`telemetry::report(err)` — capture and return `Err(err)`.
+
+Example: `cargo run --features sentry --example sentry_init`.
+
+**Note:** Sentry pulls a large transitive tree — prefer service binaries, not lean library defaults.
+
+---
+
+*Last updated: July 29, 2026*
+*Updated by: Grok Build: Grok 4.5*
+*Package tip reference: `796ca41` (main)*

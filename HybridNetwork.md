@@ -1,0 +1,43 @@
+# HybridNetwork
+
+`src/hybrid.rs`
+
+```rust
+pub struct HybridNetwork<T: Transformer, S: SpikingNetwork> {
+    pub transformer: T,
+    pub snn: S,
+    // config, global_step private
+}
+```
+
+## API
+
+| Method | Behavior |
+|--------|----------|
+| `new(transformer, snn, config)` | Construct; step starts at 0 |
+| `forward(token_ids, modulators: Option<_>)` | Full pipeline → `HybridOutput` |
+| `config()` | `&HybridConfig` |
+| `global_step()` | Successful forward count |
+| `reset()` | Zero step counter (does not reset SNN state) |
+
+Public fields `transformer` and `snn` are part of the public surface for inspection/mutation of backends.
+
+## Validation (no Sentry)
+
+- Empty `token_ids` → `InputLengthMismatch { expected: 1, got: 0 }`
+- `len > max_seq_len` → `InputLengthMismatch`
+- Hidden 2-D width ≠ `dim()` → `InvalidConfig`
+
+## Runtime failures (Sentry when enabled)
+
+`snn.step` errors are captured via `telemetry::capture_error` then returned.
+
+## Channel width
+
+Stimuli length comes from **`snn.num_channels()`**, not necessarily `config.snn_input_channels`. Keep them aligned in real apps; tests deliberately decouple them.
+
+---
+
+*Last updated: July 29, 2026*
+*Updated by: Grok Build: Grok 4.5*
+*Package tip reference: `796ca41` (main)*
