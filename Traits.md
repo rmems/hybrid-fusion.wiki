@@ -30,6 +30,23 @@ fn num_channels(&self) -> usize;
 - Return fired neuron indices (or `Err`).
 - Production dynamics live in neuromod / brainstem-daemon.
 
+
+## `ExpertRouter` (MoE routing)
+
+```rust
+fn num_experts(&self) -> usize;  // > 0
+fn top_k(&self) -> usize;        // 1..=num_experts()
+fn route(&mut self, embedding: &[f32]) -> Result<ExpertRouteOutput>;
+```
+
+Embedding → expert weights + top-k selection. Concrete checkpoint-backed routers live outside this crate; `SyntheticExpertRouter` / `StubExpertRouter` ship under the `backends` feature. Successful `route` results must satisfy the `ExpertRouteOutput` invariants (finite non-negative weights summing to 1 within `WEIGHT_SUM_TOLERANCE`, distinct top-k indices `< num_experts()`). Empty embeddings must error.
+
+## `SpikeActivity` (reverse-path input)
+
+Pure spike/membrane bag for reverse-path projection: `spike_train: Vec<Vec<usize>>` (per-timestep fired indices), `potentials: Vec<f32>`, optional `iz_potentials: Vec<f32>`. `SpikeActivity::from_fired(fired, n_neurons)` builds a one-step bag; an empty `fired` with `n_neurons > 0` is a valid silent step.
+
+See [MoE Routing](MoE-Routing) and [Reverse Path](Reverse-Path) for the full contracts.
+
 ## `NeuroModulators`
 
 | Field | Default |
@@ -53,6 +70,6 @@ Stub-level traits for loaders (`architecture`, `tensor_count`). Concrete GGUF wo
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `796ca41` (main)*
+*Last updated: September 16, 2026*
+*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
+*Package tip reference: `3938246` (main)*

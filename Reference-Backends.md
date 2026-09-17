@@ -23,6 +23,16 @@ Feature: **`backends`**. Path: `src/backends/`. For tests and demos — not prod
 - `reset()` clears membranes
 - Negative tempo must not amplify (tests)
 
+## `SyntheticExpertRouter` (file-free `ExpertRouter`)
+
+- Deterministic MoE router built from the [`routing`](MoE-Routing) helpers — no checkpoint, no GGUF/Safetensors I/O.
+- Constructed with `num_experts >= 1` (capped at `MAX_REASONABLE_EXPERTS`) and `top_k >= 1`.
+- `route` partitions the embedding into synthetic gate scores, normalizes via `softmax`, selects top-k, and reports `routing_entropy`.
+
+## `StubExpertRouter` (uniform stub)
+
+- Minimal uniform-weight `ExpertRouter` for tests and demos where real gate scores don't matter.
+
 ## Run
 
 ```bash
@@ -37,6 +47,6 @@ cargo test --features backends
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `796ca41` (main)*
+*Last updated: September 16, 2026*
+*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
+*Package tip reference: `3938246` (main)*

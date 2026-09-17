@@ -32,6 +32,6 @@ Full guide lives in-repo: [`docs/implementing-backends.md`](https://github.com/L
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `796ca41` (main)*
+*Last updated: September 16, 2026*
+*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
+*Package tip reference: `3938246` (main)*

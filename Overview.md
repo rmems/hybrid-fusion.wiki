@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **Limen-Neural/hybrid-fusion**, grounded in package `main` @ `796ca41`.
+Wiki map for **Limen-Neural/hybrid-fusion**, grounded in package `main` @ `3938246`.
 
 Devin org wiki (if available):  
 https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/hybrid-fusion?branch=main
@@ -33,6 +33,6 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/hybrid-fus
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `796ca41` (main)*
+*Last updated: September 16, 2026*
+*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
+*Package tip reference: `3938246` (main)*

@@ -6,7 +6,7 @@
 
 **Backend-agnostic pure-Rust orchestrator for hybrid transformer ↔ SNN stacks.**
 
-**Version:** 0.2.0 | **Edition:** 2024 | **License:** MIT OR Apache-2.0
+**Version:** 0.3.0 | **Edition:** 2024 | **License:** MIT OR Apache-2.0
 
 `hybrid-fusion` wires **Transformer** hidden states into **SpikingNetwork** dynamics through a projector (pool → resize → tanh). Math engines, GGUF parsers, and neuron models live in other crates; this one owns the orchestration contract.
 
@@ -29,10 +29,13 @@ fired_neurons: Vec<usize>  +  HybridOutput
 
 | Page | Description |
 |------|-------------|
+| [Overview](Overview) | Short hub map |
 | [Getting Started](Getting-Started) | Install, features, examples |
 | [Project Structure](Project-Structure) | Modules and Cargo features |
 | [Architecture](Architecture) | Ownership and data flow |
 | [Traits](Traits) | Transformer, SpikingNetwork, GgufLoader |
+| [MoE Routing](MoE-Routing) | Pure routing math, ExpertRouter contract |
+| [Reverse Path](Reverse-Path) | ReverseHybridPath: SNN activity → embedding → MoE |
 | [HybridNetwork](HybridNetwork) | Orchestrator API |
 | [Projector](Projector) | Pool / resize / tanh |
 | [Tensor](Tensor) | Lightweight owned tensor |
@@ -69,6 +72,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `796ca41` (main, through PR #17)*
+*Last updated: September 16, 2026*
+*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
+*Package tip reference: `3938246` (main, through PR #36)*

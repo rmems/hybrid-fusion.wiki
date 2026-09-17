@@ -1,5 +1,14 @@
 # Architecture
 
+## Reverse path (v0.3)
+
+`hybrid-fusion` is a dual host. Alongside the forward ANN → SNN orchestrator
+(`HybridNetwork`), `ReverseHybridPath<R: ExpertRouter>` orchestrates the
+reverse path: SNN activity → `ProjectionMode` → dense embedding → MoE route →
+`HybridOutput { selected_experts, expert_weights, routing_entropy }`.
+See [Reverse Path](Reverse-Path) and [MoE Routing](MoE-Routing).
+
+
 ![Wiki hero](assets/hero-16x9.jpg)
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
@@ -45,6 +54,6 @@ Mean-pooling runs **twice** conceptually: once for `embedding`, once inside the 
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `796ca41` (main)*
+*Last updated: September 16, 2026*
+*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
+*Package tip reference: `3938246` (main)*

@@ -38,11 +38,14 @@ Note: neuron counts in config are **metadata** for planning; the live channel co
 | `stimuli` | Tanh-bounded SNN input, length = snn channels |
 | `fired_neurons` | Indices from last step |
 | `global_step` | Successful forwards (1-based after first) |
+| `expert_weights` | `Option<Vec<f32>>` — dense MoE gate weights, one per expert (sum ≈ 1), renormalized by `ReverseHybridPath`; `None` on ANN→SNN only |
+| `selected_experts` | `Option<Vec<usize>>` — sparse top-k indices (len == top_k, not element-aligned with `expert_weights`); `None` otherwise |
+| `routing_entropy` | `Option<f32>` — router-reported routing entropy, passed through exactly as reported (not recomputed after renormalization) |
 
-All serde-serializable.
+All serde-serializable. The three MoE fields are `Some` only when reverse-path routing ran.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `796ca41` (main)*
+*Last updated: September 16, 2026*
+*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
+*Package tip reference: `3938246` (main)*
