@@ -6,26 +6,32 @@
 
 ```bash
 cargo test --all-features
+cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 ```
 
 ## Layers
 
 | Suite | Path | Focus |
 |-------|------|-------|
-| Hybrid unit | `src/hybrid.rs` | shapes, empty/overlong, step counter, channel independence |
-| Projector unit | `src/projector.rs` | pool, width, bounds |
-| SimpleSnn / SimpleTransformer | `backends/*` | fire, leak, modulators, determinism |
-| Telemetry | `src/telemetry.rs` | report preserves variant; no hub panic |
-| Integration | `tests/hybrid_network.rs` | public API mocks, modulator propagation, mismatch config |
+| Unit | `src/*.rs` | hybrid, projector, routing (incl. softmax non-finite policy), plan, capabilities, validate, telemetry |
+| Backends unit | `src/backends/*` | SimpleSnn / SimpleTransformer / routers |
+| Neuromod unit | `src/neuromod_adapter.rs` | sizing, payload limits, seeding, reset |
+| Integration | `tests/hybrid_network.rs` (33) | public API, `try_new`, forward contracts, modulators |
+| Integration | `tests/reverse_path.rs` (7) | reverse host, weight-sum enforcement |
+| Integration | `tests/execution_plan.rs` (4) | compatibility plans, serde round trip |
+| Integration | `tests/capability_negotiation.rs` (35) | negotiation outcomes and every error variant |
+| Integration | `tests/neuromod_parity.rs` (4) | `NeuromodSnn` vs `SimpleSnn` contract parity + seeded replay; needs `neuromod` **and** `backends` |
 | Property | `tests/tensor_properties.rs` | proptest zero-dim rejection, tanh bounds, resize length |
+| Smoke | `smoke/cortex-neuromod` | real cortex-tensor embedding → `NeuromodSnn`, fixed seed `0x45_5EE5` |
+
+(Counts are `#[test]` functions at `0cbf460`.)
 
 ## Guidance
 
 - Prefer public API in integration tests.
 - Keep SNN channel width intentionally decoupled from config defaults to catch projector wiring bugs.
+- The smoke harness is not a library feature; library `cargo test` never builds it.
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

@@ -4,49 +4,49 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
+## Requirements
+
+Rust **1.99.0** or newer (`rust-version` applies to every build, with or without
+features). The repo's `rust-toolchain.toml` pins 1.99.0 for local work.
+
 ## Install
+
+hybrid-fusion 0.3.0 is not published on crates.io; depend on the git repo:
 
 ```toml
 [dependencies]
-hybrid-fusion = { git = "https://github.com/Limen-Neural/hybrid-fusion", branch = "main" }
+hybrid-fusion = { git = "https://github.com/rmems/hybrid-fusion", branch = "main" }
 
-# Optional:
+# Optional features:
 # hybrid-fusion = { git = "...", features = ["backends"] }
+# hybrid-fusion = { git = "...", features = ["neuromod"] }
 # hybrid-fusion = { git = "...", features = ["sentry", "backends"] }
 ```
 
 ## Trait-only wiring (production style)
 
 ```rust
-use hybrid_fusion::{HybridConfig, HybridNetwork, NeuroModulators};
+use hybrid_fusion::{HybridConfig, HybridNetwork};
 
 // Implement Transformer + SpikingNetwork for your backends, then:
-// let mut net = HybridNetwork::new(my_transformer, my_snn, HybridConfig::tiny());
+// let mut net = HybridNetwork::try_new(my_transformer, my_snn, HybridConfig::tiny())?;
 // let out = net.forward(&[1, 2, 3, 4], None)?;
 ```
 
-## Reference backends example
+`try_new` rejects disagreeing transformer dim, max sequence length or SNN channel
+count up front (`HybridError::ConfigMismatch`). `new` still exists as an
+unvalidated compatibility constructor.
+
+## Examples
 
 ```bash
-cargo run --features backends --example simple_hybrid
+cargo run --features backends --example simple_hybrid    # SimpleTransformer + SimpleSnn mock
+cargo run --example hybrid_telemetry                      # no features
+cargo run --features neuromod --example neuromod_memory   # 16,384-in / 8-out NeuromodSnn, prints matrix payload
+SENTRY_DSN=https://...@... cargo run --features sentry --example sentry_init
 ```
 
-Uses `SimpleTransformer` + `SimpleSnn` with `HybridConfig::tiny()`.
-
-## Telemetry demo (no backends feature)
-
-```bash
-cargo run --example hybrid_telemetry
-```
-
-## Sentry demo
-
-```bash
-SENTRY_DSN=https://...@... \
-  cargo run --features sentry --example sentry_init
-```
-
-Empty/missing DSN → client disabled (no network).
+Empty/missing `SENTRY_DSN` → client disabled (no network).
 
 ## Develop
 
@@ -54,16 +54,13 @@ Empty/missing DSN → client disabled (no network).
 cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-features
+cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 ```
 
 ## Next
 
-- [Traits](Traits)
-- [HybridNetwork](HybridNetwork)
-- [Implementing Backends](Implementing-Backends)
+- [Traits](Traits) · [HybridNetwork](HybridNetwork) · [Implementing Backends](Implementing-Backends)
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

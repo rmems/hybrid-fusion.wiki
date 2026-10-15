@@ -6,22 +6,26 @@
 
 | Term | Definition |
 |------|------------|
-| **HybridNetwork** | Generic orchestrator `T: Transformer, S: SpikingNetwork` |
-| **Projector** | Pool → resize → tanh adapter to SNN width |
-| **Stimuli** | Bounded SNN input vector in [-1, 1] |
+| **HybridNetwork** | Forward orchestrator `T: Transformer, S: SpikingNetwork` |
+| **ReverseHybridPath** | Reverse host: `SpikeActivity` → projection → `ExpertRouter` |
+| **Projector** | Pool → resize → tanh adapter to SNN width (forward); activity features (reverse) |
+| **Stimuli** | Bounded SNN input vector in [-1, 1], length `num_channels()` |
+| **num_channels / num_neurons** | SNN input width vs output population (separate axes since RM-1940) |
 | **NeuroModulators** | dopamine, cortisol, acetylcholine, tempo, aux_dopamine |
-| **Reference backends** | SimpleTransformer / SimpleSnn under feature `backends` |
-| **global_step** | Count of successful `forward` calls |
-| **Trait-only** | No concrete math/SNN deps in core Cargo.toml |
+| **StageGraph / HybridExecutionPlan** | Typed stage DAG and its validated, deterministic compiled form |
+| **ExecutionDomain** | `Auto`, `Ann`, `Snn`, `Moe`, `Adapter` |
+| **BackendCapabilities** | Side-effect-free report of what a backend can run |
+| **CapabilityNegotiation** | Matches stage requirements to offered backends under a `FallbackPolicy` |
+| **NeuromodSnn** | Real SNN adapter over neuromod 0.7 (feature `neuromod`) |
+| **Reference backends** | `SimpleTransformer` / `SimpleSnn` (mock) / routers under feature `backends` |
+| **WEIGHT_SUM_TOLERANCE** | `8 * f32::EPSILON` bound on router weight sums |
+| **global_step** | Count of successful `forward` / `forward_activity` calls |
+| **Trait-only** | No concrete math/SNN deps in core; `neuromod` is the tracked optional exception |
 
 ## See Also
 
-- [Home](Home)
-- [HybridNetwork](HybridNetwork)
-- [Traits](Traits)
+- [Home](Home) · [HybridNetwork](HybridNetwork) · [Traits](Traits)
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

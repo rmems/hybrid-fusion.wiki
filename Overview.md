@@ -4,10 +4,9 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **Limen-Neural/hybrid-fusion**, grounded in package `main` @ `3938246`.
+Wiki map for **rmems/hybrid-fusion**, grounded in `main` @ `0cbf460`.
 
-Devin org wiki (if available):  
-https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/hybrid-fusion?branch=main
+DeepWiki: https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-fusion?branch=main
 
 ## Page Map
 
@@ -16,9 +15,14 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/hybrid-fus
 | [Home](Home) | Intro |
 | [Getting Started](Getting-Started) | Install and run |
 | [Project Structure](Project-Structure) | Layout |
-| [Architecture](Architecture) | Boundaries |
+| [Architecture](Architecture) | Boundaries + flow diagrams |
 | [Traits](Traits) | Pluggable backends |
 | [HybridNetwork](HybridNetwork) | Forward pass |
+| [Reverse Path](Reverse-Path) | SNN → MoE host |
+| [MoE Routing](MoE-Routing) | Pure gate math |
+| [Execution Plan](Execution-Plan) | Typed stage graph |
+| [Capability Negotiation](Capability-Negotiation) | Backend ↔ stage checks |
+| [Neuromod Adapter](Neuromod-Adapter) | Feature `neuromod` |
 | [Projector](Projector) | Stimuli adapter |
 | [Tensor](Tensor) | Shape rules |
 | [Configs and Output](Configs-and-Output) | Types |
@@ -33,6 +37,4 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/hybrid-fus
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

@@ -18,30 +18,53 @@ pub struct HybridNetwork<T: Transformer, S: SpikingNetwork> {
 
 | Method | Behavior |
 |--------|----------|
-| `new(transformer, snn, config)` | Construct; step starts at 0 |
-| `forward(token_ids, modulators: Option<_>)` | Full pipeline → `HybridOutput` |
+| `try_new(transformer, snn, config) -> Result<Self>` | **Preferred.** Validates config against backend-reported sizes without running inference |
+| `new(transformer, snn, config) -> Self` | Unvalidated pre-1.0 compatibility constructor; never panics |
+| `forward(token_ids, modulators: Option<_>) -> Result<HybridOutput>` | Full pipeline |
+| `execution_plan() -> Result<HybridExecutionPlan>` | Structural plan built from backend-reported sizes ([Execution Plan](Execution-Plan)) |
 | `config()` | `&HybridConfig` |
-| `global_step()` | Successful forward count |
-| `reset()` | Zero step counter (does not reset SNN state) |
+| `global_step()` | Successful forward count (`u64`, saturating) |
+| `reset()` | Zero the step counter (does **not** reset SNN state; call `snn.reset()` for that) |
 
-Public fields `transformer` and `snn` are part of the public surface for inspection/mutation of backends.
+## `try_new` checks
 
-## Validation (no Sentry)
+Each pair must be non-zero and equal, else `HybridError::ConfigMismatch { field, configured, backend }`:
 
-- Empty `token_ids` → `InputLengthMismatch { expected: 1, got: 0 }`
-- `len > max_seq_len` → `InputLengthMismatch`
-- Hidden 2-D width ≠ `dim()` → `InvalidConfig`
+| `field` constant | Config | Backend |
+|------------------|--------|---------|
+| `HybridError::FIELD_TRANSFORMER_DIM` = `"transformer.dim"` | `config.transformer.dim` | `Transformer::dim()` |
+| `FIELD_TRANSFORMER_MAX_SEQ_LEN` = `"transformer.max_seq_len"` | `config.transformer.max_seq_len` | `Transformer::max_seq_len()` |
+| `FIELD_SNN_INPUT_CHANNELS` = `"snn_input_channels"` | `config.snn_input_channels` | `SpikingNetwork::num_channels()` |
 
-## Runtime failures (Sentry when enabled)
+It also requires a non-zero `num_neurons()` (`InvalidConfig`). Output population
+need not equal input width.
 
-`snn.step` errors are captured via `telemetry::capture_error` then returned.
+## `forward` validation (returned without Sentry, counter unchanged)
+
+| Check | Error |
+|-------|-------|
+| Empty `token_ids` | `InputLengthMismatch { expected: 1, got: 0 }` |
+| `len > max_seq_len()` | `InputLengthMismatch` |
+| `num_channels() == 0` | `ZeroSnnChannels` |
+| `num_neurons() == 0` | `InvalidConfig` |
+| Hidden rank not 1 or 2 | `HiddenStateRank` |
+| Rank-2 seq ≠ `token_ids.len()` | `HiddenStateSeqLen` |
+| Last axis ≠ `dim()` | `HiddenStateDim` |
+| `data.len()` ≠ shape product | `HiddenStateDataLen` |
+| Non-finite hidden / embedding / stimuli | `NonFinite { stage, index }` |
+
+## Runtime failures
+
+- `snn.step` errors are captured via `telemetry::capture_error` (Sentry when the
+  feature is on) and returned.
+- A fired ID `>= num_neurons()` returns `SnnStep` without incrementing
+  `global_step` (the backend may already have advanced; no rollback is implied).
 
 ## Channel width
 
-Stimuli length comes from **`snn.num_channels()`**, not necessarily `config.snn_input_channels`. Keep them aligned in real apps; tests deliberately decouple them.
+Stimuli length comes from **`snn.num_channels()`**; `try_new` makes it equal to
+`config.snn_input_channels`. With `new` they may differ (tests decouple them on purpose).
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

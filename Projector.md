@@ -12,6 +12,10 @@
 |----------|----------|
 | `embed_to_stimuli(embedding)` | mean-pool → tanh (width = pooled len) |
 | `embed_to_stimuli_with_width(embedding, snn_width)` | mean-pool → resize → tanh |
+| `spike_activity_features(mode, activity, n_neurons)` | Reverse path: pure per-mode features from `SpikeActivity` |
+| `project_spike_activity(mode, activity, n_neurons, embed_dim)` | Reverse path: features resized to `embed_dim` (see [Reverse Path](Reverse-Path)) |
+
+For the reverse functions, `n_neurons` is the backend's **output population**, not its input width: feature position `i` refers to output neuron `i`, and resizing to `embed_dim` does not create neurons or redistribute fired IDs into input channels.
 
 ## Mean pool
 
@@ -37,6 +41,4 @@ Applied **last** so SNN inputs stay in **[-1, 1]**.
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

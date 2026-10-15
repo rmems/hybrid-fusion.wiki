@@ -6,7 +6,18 @@
 
 ## GitHub Actions (`.github/workflows/ci.yml`)
 
-Typical validate job: checkout (SHA-pinned where applicable), stable toolchain, fmt, clippy `-D warnings`, build, test (including all-features matrix as configured on main).
+| Job | Toolchain | Steps |
+|-----|-----------|-------|
+| **Build & Test** (`validate`) | floating `stable` via `RUSTUP_TOOLCHAIN: stable` (overrides the `rust-toolchain.toml` pin) | `cargo fmt --check` → `cargo clippy --all-targets --all-features -- -D warnings` → `cargo build --all-features` → `cargo test --all-features` → smoke `cargo test --locked` in `smoke/cortex-neuromod` |
+| **MSRV (1.99.0)** (`msrv`) | `1.99.0` | build + test for default, `neuromod`, `backends`, `neuromod backends`; then the cortex-neuromod smoke test |
+
+Actions are SHA-pinned (`dtolnay/rust-toolchain@67ef31d…`).
+
+## Toolchain pin
+
+`rust-toolchain.toml` (`channel = "1.99.0"`, rustfmt + clippy), `Cargo.toml`
+`rust-version`, `smoke/cortex-neuromod` `rust-version`, the CI MSRV job and
+`.agents/setup` must all name the same release (Linear RM-2050).
 
 ## Local bar (AGENTS.md / REVIEW.md)
 
@@ -16,14 +27,13 @@ cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-features
 ```
 
-## Agent rules
+## Review / agent config
 
-- Small, test-backed changes
-- Do not invent concrete backend deps in Cargo.toml
-- Interact via traits unless an issue authorizes temporary exceptions
+- `.coderabbit.yaml` — CodeRabbit review config (#47).
+- `.agents/setup` — agent environment setup script (#48, #51).
+- Rules: small, test-backed changes; no new concrete backend deps without a tracked
+  issue (the optional `neuromod` dep is the documented exception, #44).
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

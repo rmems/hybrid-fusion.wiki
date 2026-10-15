@@ -28,7 +28,7 @@
 
 `Default` = `tiny()`.
 
-Note: neuron counts in config are **metadata** for planning; the live channel count is `SpikingNetwork::num_channels()`.
+Note: `snn_lif_neurons` / `snn_izh_neurons` are construction hints. `HybridNetwork::try_new` requires `snn_input_channels == snn.num_channels()`; config-only plans (`HybridExecutionPlan::from_hybrid_config`) use `snn_lif_neurons` as the output population and reject zero, while `HybridNetwork::execution_plan` reads the backend's `num_neurons()`.
 
 ## `HybridOutput`
 
@@ -36,16 +36,21 @@ Note: neuron counts in config are **metadata** for planning; the live channel co
 |-------|---------|
 | `embedding` | Mean-pooled hidden, length ≈ transformer dim |
 | `stimuli` | Tanh-bounded SNN input, length = snn channels |
-| `fired_neurons` | Indices from last step |
+| `fired_neurons` | Output neuron IDs from the step, each `< num_neurons` (not input-channel IDs) |
+| `num_neurons` | Output population; **required** field, including in serialized records (RM-1940). Reverse path sets it to `n_neurons` |
 | `global_step` | Successful forwards (1-based after first) |
 | `expert_weights` | `Option<Vec<f32>>` — dense MoE gate weights, one per expert (sum ≈ 1), renormalized by `ReverseHybridPath`; `None` on ANN→SNN only |
 | `selected_experts` | `Option<Vec<usize>>` — sparse top-k indices (len == top_k, not element-aligned with `expert_weights`); `None` otherwise |
 | `routing_entropy` | `Option<f32>` — router-reported routing entropy, passed through exactly as reported (not recomputed after renormalization) |
 
-All serde-serializable. The three MoE fields are `Some` only when reverse-path routing ran.
+All serde-serializable. The three MoE fields are `Some` only when reverse-path routing ran. Deserializing an older record without `num_neurons` fails (no serde default); recover the true population from run metadata rather than from `stimuli.len()` or `max(fired)+1`.
+
+## Other types in `src/types.rs`
+
+- `ProjectionMode` — `RateSum`, `TemporalHistogram`, `MembraneSnapshot`, `SpikingTernary` (see [Reverse Path](Reverse-Path)).
+- `Dtype` — full Safetensors header vocabulary (incl. `U16`/`U32`/`U64`, `F4`, `F6_*`, `F8_*`, `C64`).
+- `TensorRole` (`from_name` heuristic) and `TensorManifestEntry` for `SafetensorsLayout`.
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

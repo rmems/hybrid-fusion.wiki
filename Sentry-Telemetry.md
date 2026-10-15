@@ -10,7 +10,7 @@ Optional feature **`sentry`** (sentry-rust 0.34, reduced default features + rust
 
 | Path | Sentry? |
 |------|---------|
-| Validation (`InputLengthMismatch`, config dim mismatch) | **No** |
+| Validation / contract errors (`InputLengthMismatch`, `ConfigMismatch`, `HiddenState*`, `NonFinite`, `ZeroSnnChannels`, out-of-range fired ID) | **No** |
 | `snn.step` / backend runtime failures | **Yes** (`telemetry::capture_error`) |
 | App panics | Via client panic feature when initialized |
 
@@ -41,6 +41,4 @@ Example: `cargo run --features sentry --example sentry_init`.
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

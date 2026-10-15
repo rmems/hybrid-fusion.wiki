@@ -8,23 +8,28 @@
 
 **Backend-agnostic pure-Rust orchestrator for hybrid transformer ↔ SNN stacks.**
 
-**Version:** 0.3.0 | **Edition:** 2024 | **License:** MIT OR Apache-2.0
+**Version:** 0.3.0 (not published to crates.io; use the git dependency) | **Edition:** 2024 | **MSRV:** 1.99.0 | **License:** MIT OR Apache-2.0
 
-`hybrid-fusion` wires **Transformer** hidden states into **SpikingNetwork** dynamics through a projector (pool → resize → tanh). Math engines, GGUF parsers, and neuron models live in other crates; this one owns the orchestration contract.
+`hybrid-fusion` wires **Transformer** hidden states into **SpikingNetwork**
+dynamics through a projector (pool → resize → tanh), and hosts the reverse path
+(SNN activity → embedding → MoE routing). Since the v0.3 track it also owns a
+typed **stage graph / execution plan** and **backend capability negotiation**.
+Math engines, checkpoint parsers and neuron models live in other crates; the one
+concrete backend in-tree is the optional, feature-gated `NeuromodSnn` adapter.
 
-## Pipeline
+## Forward pipeline
 
 ```text
 token_ids: &[u32]
      │  Transformer::hidden_states
      ▼
-Tensor  [seq_len, dim]
+Tensor  [seq_len, dim]  (or pre-pooled [dim])  ── validated: rank, seq, dim, len, finite
      │  projector::embed_to_stimuli_with_width
      ▼
 stimuli: Vec<f32>  in [-1, 1], len == snn.num_channels()
      │  SpikingNetwork::step(&stimuli, &modulators)
      ▼
-fired_neurons: Vec<usize>  +  HybridOutput
+fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 ```
 
 ## Start Here
@@ -34,20 +39,23 @@ fired_neurons: Vec<usize>  +  HybridOutput
 | [Overview](Overview) | Short hub map |
 | [Getting Started](Getting-Started) | Install, features, examples |
 | [Project Structure](Project-Structure) | Modules and Cargo features |
-| [Architecture](Architecture) | Ownership and data flow |
-| [Traits](Traits) | Transformer, SpikingNetwork, GgufLoader |
-| [MoE Routing](MoE-Routing) | Pure routing math, ExpertRouter contract |
+| [Architecture](Architecture) | Ownership and data flow (Mermaid) |
+| [Traits](Traits) | Transformer, SpikingNetwork, ExpertRouter, loaders |
+| [HybridNetwork](HybridNetwork) | Forward orchestrator API |
 | [Reverse Path](Reverse-Path) | ReverseHybridPath: SNN activity → embedding → MoE |
-| [HybridNetwork](HybridNetwork) | Orchestrator API |
+| [MoE Routing](MoE-Routing) | Pure routing math, softmax non-finite policy |
+| [Execution Plan](Execution-Plan) | StageGraph → HybridExecutionPlan |
+| [Capability Negotiation](Capability-Negotiation) | BackendCapabilities, CapabilityNegotiation |
+| [Neuromod Adapter](Neuromod-Adapter) | `NeuromodSnn` over neuromod 0.7 |
 | [Projector](Projector) | Pool / resize / tanh |
 | [Tensor](Tensor) | Lightweight owned tensor |
 | [Configs and Output](Configs-and-Output) | HybridConfig, HybridOutput |
-| [Reference Backends](Reference-Backends) | SimpleTransformer, SimpleSnn |
+| [Reference Backends](Reference-Backends) | SimpleTransformer, SimpleSnn (mock), routers |
 | [Implementing Backends](Implementing-Backends) | Guide summary |
 | [Sentry Telemetry](Sentry-Telemetry) | Optional error capture |
-| [Errors](Errors) | HybridError |
-| [Testing](Testing) | Unit, property, integration |
-| [CI and Quality](CI-and-Quality) | GitHub Actions |
+| [Errors](Errors) | HybridError, PlanError |
+| [Testing](Testing) | Unit, property, integration, smoke |
+| [CI and Quality](CI-and-Quality) | GitHub Actions, MSRV job |
 | [Ecosystem](Ecosystem) | Sibling crates |
 | [Glossary](Glossary) | Terms |
 
@@ -55,8 +63,9 @@ fired_neurons: Vec<usize>  +  HybridOutput
 
 | Feature | Default | Effect |
 |---------|---------|--------|
-| *(none)* | yes | Core orchestration only |
-| `backends` | off | `SimpleTransformer` + `SimpleSnn` reference impls |
+| *(none)* | yes | Core orchestration, routing, plan, capabilities |
+| `backends` | off | `SimpleTransformer`, `SimpleSnn` (mock), `SyntheticExpertRouter`, `StubExpertRouter` |
+| `neuromod` | off | `NeuromodSnn` real SNN adapter (pulls `neuromod` 0.7 + `rand`) |
 | `sentry` | off | Re-export + capture on SNN/runtime errors |
 
 ## Quick Commands
@@ -66,6 +75,7 @@ cargo test --all-features
 cargo clippy --all-targets --all-features -- -D warnings
 cargo fmt --check
 cargo run --features backends --example simple_hybrid
+cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 ```
 
 ## License
@@ -74,6 +84,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main, through PR #36)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

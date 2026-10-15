@@ -7,29 +7,42 @@
 ```text
 hybrid-fusion/
 ├── src/
-│   ├── lib.rs
-│   ├── hybrid.rs          # HybridNetwork
-│   ├── projector.rs       # embed_to_stimuli*
+│   ├── lib.rs                 # re-exports
+│   ├── hybrid.rs              # HybridNetwork (try_new, forward, execution_plan)
+│   ├── reverse.rs             # ReverseHybridPath, WEIGHT_SUM_TOLERANCE
+│   ├── routing.rs             # pure MoE math (softmax, top-k, entropy, synthetic gates)
+│   ├── projector.rs           # embed_to_stimuli*, project_spike_activity
+│   ├── plan.rs                # StageGraph, HybridExecutionPlan, PlanError
+│   ├── capabilities.rs        # BackendCapabilities, CapabilityNegotiation
+│   ├── capabilities/contract.rs
+│   ├── validate.rs            # private forward-path validators
 │   ├── tensor.rs
-│   ├── traits.rs
-│   ├── types.rs
-│   ├── error.rs
-│   ├── telemetry.rs       # Sentry helpers
-│   └── backends/          # feature = "backends"
-│       ├── mod.rs
+│   ├── traits.rs              # Transformer, SpikingNetwork, ExpertRouter, loaders
+│   ├── types.rs               # configs, HybridOutput, Dtype, ProjectionMode, TensorRole
+│   ├── error.rs               # HybridError, ForwardValueStage
+│   ├── telemetry.rs           # Sentry helpers
+│   ├── neuromod_adapter.rs    # feature = "neuromod": NeuromodSnn
+│   └── backends/              # feature = "backends"
 │       ├── simple_transformer.rs
-│       └── simple_snn.rs
+│       ├── simple_snn.rs
+│       ├── stub_router.rs
+│       └── synthetic_router.rs
 ├── tests/
-│   ├── hybrid_network.rs
+│   ├── hybrid_network.rs  reverse_path.rs  execution_plan.rs
+│   ├── capability_negotiation.rs  neuromod_parity.rs
 │   └── tensor_properties.rs   # proptest
 ├── examples/
 │   ├── simple_hybrid.rs       # needs backends
 │   ├── hybrid_telemetry.rs
+│   ├── neuromod_memory.rs     # needs neuromod
 │   └── sentry_init.rs         # needs sentry
+├── smoke/cortex-neuromod/     # separate package, publish = false
 ├── docs/
-│   └── implementing-backends.md
-├── .github/workflows/ci.yml
-├── AGENTS.md / REVIEW.md
+│   ├── implementing-backends.md
+│   └── extraction-map.md
+├── .github/workflows/ci.yml   # validate (stable) + msrv (1.99.0)
+├── rust-toolchain.toml        # channel 1.99.0
+├── .agents/setup  .coderabbit.yaml  AGENTS.md  REVIEW.md  CHANGELOG.md
 └── Cargo.toml
 ```
 
@@ -37,12 +50,11 @@ hybrid-fusion/
 
 | Dep | Role |
 |-----|------|
-| `serde` / `serde_json` | Config/output serialization |
-| `thiserror` | HybridError |
-| `sentry` (optional) | Error reporting |
+| `serde` / `serde_json` | Config/output/plan serialization |
+| `thiserror` | Error enums |
+| `sentry` 0.34 (optional) | Error reporting |
+| `neuromod` 0.7 (optional) | Real SNN engine behind `NeuromodSnn` (tracked exception, #44) |
 | `proptest` (dev) | Property tests |
-
-**No** concrete math/SNN/GGUF crates in `Cargo.toml` by design.
 
 ## Features
 
@@ -50,10 +62,17 @@ hybrid-fusion/
 |---------|---------|
 | default `[]` | Core only |
 | `backends` | `src/backends/*` |
+| `neuromod` | `src/neuromod_adapter.rs` |
 | `sentry` | Re-export + capture |
+
+## Packaging
+
+`Cargo.toml` `exclude` drops `.agents/`, `.coderabbit.yaml`, `.github/`,
+`.gitignore`, `AGENTS.md`, `REVIEW.md`, `docs/superpowers/`,
+`rust-toolchain.toml`, and `smoke/`. `docs/implementing-backends.md` and
+`docs/extraction-map.md` **are** packaged. Release profile: `opt-level 3`, LTO,
+`codegen-units = 1`. The crate is standalone (`[workspace]` table detaches it).
 
 ---
 
-*Last updated: September 16, 2026*
-*Refreshed by: KAI (Muse) — repo state verified against main @ 3938246*
-*Package tip reference: `3938246` (main)*
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*

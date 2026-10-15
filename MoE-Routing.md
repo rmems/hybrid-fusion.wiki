@@ -1,5 +1,9 @@
 # MoE Routing (pure math)
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 `src/routing.rs` hosts **always-on pure MoE routing math** for `ExpertRouter` backends — extracted from corinth-canal patterns. **No** checkpoint matmul, GGUF, or Safetensors I/O. This crate takes traits, pure types, and pure math; parsers, mmap I/O, neuron dynamics, and CUDA stay out.
 
 ## Helpers
@@ -7,10 +11,24 @@
 | Function | Purpose |
 |----------|---------|
 | `synthetic_gate_scores(num_experts, embedding)` | Synthetic gate scores from an embedding. Partitions the embedding across experts so **every** element is used (base chunk `width / num_experts`, the first `width % num_experts` experts get one extra element; when `num_experts > width`, the first `width` experts each get one element and the rest score `0.0`). Empty embedding → zeros per expert; zero experts → empty vec. |
-| `softmax(scores)` | Normalize gate scores into a distribution (the recommended way to build a normalized weight vector). |
+| `softmax(scores) -> Result<Vec<f32>>` | Normalize gate scores into a distribution (the recommended way to build a normalized weight vector). Denominator accumulated in `f64`. See the non-finite policy below. |
 | `top_k_indices(weights, top_k)` | Indices of the `top_k` largest weights. |
 | `routing_entropy(weights)` | Shannon entropy of a gate distribution (routing telemetry). |
-| `route_synthetic(embedding, num_experts, top_k)` | One-call synthetic route → `(weights, top_k_indices, entropy)`. Errors on empty embeddings, `num_experts == 0`, `top_k == 0`, or `num_experts > MAX_REASONABLE_EXPERTS` (1,000,000). |
+| `route_synthetic(embedding, num_experts, top_k)` | One-call synthetic route → `Result<(weights, top_k_indices, entropy)>`. Errors on empty embeddings, `num_experts == 0`, `top_k == 0`, `num_experts > MAX_REASONABLE_EXPERTS` (1,000,000), or any NaN gate score (NaN in the embedding, or `+Inf` and `-Inf` in one expert's chunk). |
+
+### `softmax` non-finite policy (RM-1442, PR #54 — breaking)
+
+`softmax` now returns `Result` instead of a bare `Vec`:
+
+| Input | Output |
+|-------|--------|
+| Any `NaN` | `Err(InvalidConfig)` naming the first NaN index, even if other scores are `±Inf` |
+| One or more `+Inf` | Each `+Inf` index gets `1/k` (k = number of `+Inf`), every other index exactly `0.0`; a single `+Inf` is one-hot |
+| All `-Inf` | Uniform `1/n` |
+| Some `-Inf` with a finite max | `-Inf` indices get exactly `0.0` |
+| Empty | `Ok(vec![])` |
+
+Large finite scores (e.g. `1e30`) take the normal max-subtracted path. An expert whose synthetic chunk sums to `+Inf` takes all the weight (shared with other `+Inf` experts).
 
 ## The `ExpertRouter` Contract (`src/traits.rs`)
 
@@ -37,3 +55,7 @@ Under the `backends` cargo feature: `SyntheticExpertRouter` (deterministic, file
 - [Reverse Path](Reverse-Path)
 - [Traits](Traits)
 - [Reference Backends](Reference-Backends)
+
+---
+
+*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*
