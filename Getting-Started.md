@@ -63,4 +63,4 @@ cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

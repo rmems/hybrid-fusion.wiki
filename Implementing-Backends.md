@@ -33,6 +33,21 @@ It is now **included** in the published crate package (only agent/CI/dev paths a
 | Using input width for `SpikeActivity::from_fired` | Use `num_neurons()` (RM-1940) |
 | Ignoring modulator defaults | Design for default `NeuroModulators` |
 
+## Migrating off format-specific loaders (from the guide, PR #59)
+
+`GgufLoader`, `GgufLayout`, `SafetensorsLoader` and `SafetensorsLayout` are
+deprecated shims (behavior unchanged). Do not implement a new GGUF or
+Safetensors parser against them.
+
+| Today | Replacement |
+|-------|-------------|
+| Opening a checkpoint (mmap, header inventory) | engram-parser; hybrid-fusion opens no checkpoint files |
+| A layout type as the description of the file | Inventory stays in engram-parser; do not feed a layout to `HybridExecutionPlan` |
+| Widths for a forward / reverse plan | `AnnTopology` (caller-built or from a `TopologySource`) + caller `SnnTopology` → `HybridTopology` → `from_topology`; `from_reverse_topology` takes the router `embed_dim` separately |
+| SNN input channels / output population | Explicit `SnnTopology`; never from checkpoint metadata |
+
+See [Topology](Topology).
+
 ## RM-1940 migration (from the guide)
 
 - `NeuromodSnn::new(inputs)` → `new(inputs, outputs)?`; `with_seed(inputs, seed)` →
@@ -43,8 +58,8 @@ It is now **included** in the published crate package (only agent/CI/dev paths a
 
 ## Related
 
-- [Traits](Traits) · [Reference Backends](Reference-Backends) · [Neuromod Adapter](Neuromod-Adapter) · [Capability Negotiation](Capability-Negotiation)
+- [Traits](Traits) · [Topology](Topology) · [Reference Backends](Reference-Backends) · [Neuromod Adapter](Neuromod-Adapter) · [Capability Negotiation](Capability-Negotiation)
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

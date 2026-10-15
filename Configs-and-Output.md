@@ -28,7 +28,7 @@
 
 `Default` = `tiny()`.
 
-Note: `snn_lif_neurons` / `snn_izh_neurons` are construction hints. `HybridNetwork::try_new` requires `snn_input_channels == snn.num_channels()`; config-only plans (`HybridExecutionPlan::from_hybrid_config`) use `snn_lif_neurons` as the output population and reject zero, while `HybridNetwork::execution_plan` reads the backend's `num_neurons()`.
+Note: `snn_lif_neurons` / `snn_izh_neurons` are construction hints. `HybridNetwork::try_new` requires `snn_input_channels == snn.num_channels()`; config-only plans (`HybridExecutionPlan::from_hybrid_config`) reject zero, then map `snn_lif_neurons` to `SnnTopology.output_population` and compile through `from_topology`, while `HybridNetwork::execution_plan` reads the backend's `num_neurons()`.
 
 ## `HybridOutput`
 
@@ -49,8 +49,8 @@ All serde-serializable. The three MoE fields are `Some` only when reverse-path r
 
 - `ProjectionMode` — `RateSum`, `TemporalHistogram`, `MembraneSnapshot`, `SpikingTernary` (see [Reverse Path](Reverse-Path)).
 - `Dtype` — full Safetensors header vocabulary (incl. `U16`/`U32`/`U64`, `F4`, `F6_*`, `F8_*`, `C64`).
-- `TensorRole` (`from_name` heuristic) and `TensorManifestEntry` for `SafetensorsLayout`.
+- `TensorRole` (`from_name` name-only heuristic; shape is not consulted) and `TensorManifestEntry` for the deprecated `SafetensorsLayout`. Both are legacy inventory helpers and are **not** deprecated; they are not planning input (`HybridTopology` is). Topology and role discovery move to engram-parser [#88](https://github.com/rmems/engram-parser/issues/88) (PR #59).
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

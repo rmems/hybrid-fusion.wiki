@@ -1,5 +1,7 @@
 # hybrid-fusion
 
+![Banner](images/banner.jpg)
+
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-fusion?branch=main)
 
 ![Wiki hero](assets/hero-16x9.jpg)
@@ -13,9 +15,12 @@
 `hybrid-fusion` wires **Transformer** hidden states into **SpikingNetwork**
 dynamics through a projector (pool → resize → tanh), and hosts the reverse path
 (SNN activity → embedding → MoE routing). Since the v0.3 track it also owns a
-typed **stage graph / execution plan** and **backend capability negotiation**.
-Math engines, checkpoint parsers and neuron models live in other crates; the one
-concrete backend in-tree is the optional, feature-gated `NeuromodSnn` adapter.
+typed **stage graph / execution plan** and **backend capability negotiation**;
+plans compile from a format-neutral **`HybridTopology`** (four dimensions, no
+checkpoint file), and the GGUF / Safetensors loader traits are deprecated shims
+(PR #59). Math engines, checkpoint parsers and neuron models live in other
+crates; the one concrete backend in-tree is the optional, feature-gated
+`NeuromodSnn` adapter.
 
 ## Forward pipeline
 
@@ -40,11 +45,12 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | [Getting Started](Getting-Started) | Install, features, examples |
 | [Project Structure](Project-Structure) | Modules and Cargo features |
 | [Architecture](Architecture) | Ownership and data flow (Mermaid) |
-| [Traits](Traits) | Transformer, SpikingNetwork, ExpertRouter, loaders |
+| [Traits](Traits) | Transformer, SpikingNetwork, ExpertRouter, TopologySource, deprecated loaders |
 | [HybridNetwork](HybridNetwork) | Forward orchestrator API |
 | [Reverse Path](Reverse-Path) | ReverseHybridPath: SNN activity → embedding → MoE |
 | [MoE Routing](MoE-Routing) | Pure routing math, softmax non-finite policy |
 | [Execution Plan](Execution-Plan) | StageGraph → HybridExecutionPlan |
+| [Topology](Topology) | AnnTopology / SnnTopology / HybridTopology / TopologySource |
 | [Capability Negotiation](Capability-Negotiation) | BackendCapabilities, CapabilityNegotiation |
 | [Neuromod Adapter](Neuromod-Adapter) | `NeuromodSnn` over neuromod 0.7 |
 | [Projector](Projector) | Pool / resize / tanh |
@@ -63,7 +69,7 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 
 | Feature | Default | Effect |
 |---------|---------|--------|
-| *(none)* | yes | Core orchestration, routing, plan, capabilities |
+| *(none)* | yes | Core orchestration, routing, topology, plan, capabilities |
 | `backends` | off | `SimpleTransformer`, `SimpleSnn` (mock), `SyntheticExpertRouter`, `StubExpertRouter` |
 | `neuromod` | off | `NeuromodSnn` real SNN adapter (pulls `neuromod` 0.7 + `rand`) |
 | `sentry` | off | Re-export + capture on SNN/runtime errors |
@@ -84,4 +90,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

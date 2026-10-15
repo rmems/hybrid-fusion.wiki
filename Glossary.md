@@ -13,6 +13,8 @@
 | **num_channels / num_neurons** | SNN input width vs output population (separate axes since RM-1940) |
 | **NeuroModulators** | dopamine, cortisol, acetylcholine, tempo, aux_dopamine |
 | **StageGraph / HybridExecutionPlan** | Typed stage DAG and its validated, deterministic compiled form |
+| **HybridTopology** | Format-neutral planning input: `AnnTopology` (hidden width, max sequence) + `SnnTopology` (input channels, output population) |
+| **TopologySource** | Trait that supplies the ANN half of a topology; adapter point for checkpoint-derived dims |
 | **ExecutionDomain** | `Auto`, `Ann`, `Snn`, `Moe`, `Adapter` |
 | **BackendCapabilities** | Side-effect-free report of what a backend can run |
 | **CapabilityNegotiation** | Matches stage requirements to offered backends under a `FallbackPolicy` |
@@ -28,4 +30,4 @@
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

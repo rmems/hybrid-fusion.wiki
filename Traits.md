@@ -81,7 +81,21 @@ An empty `fired` is a valid silent step. Pass the **output population**
 Serde-serializable; passed into every `step`. See [Neuromod Adapter](Neuromod-Adapter)
 for how `NeuromodSnn` maps these onto neuromod's vocabulary.
 
-## Checkpoint layout contracts
+## `TopologySource` (planning input)
+
+`TopologySource::ann_topology(&self) -> Result<AnnTopology, PlanError>` supplies
+the ANN half of a `HybridTopology` (`src/topology.rs`, [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb), PR #59). It is the
+adapter point for checkpoint-derived topology; the SNN half is always
+caller-supplied. See [Topology](Topology).
+
+## Deprecated checkpoint loader shims
+
+`GgufLoader`, `GgufLayout`, `SafetensorsLoader` and `SafetensorsLayout` carry
+`#[deprecated(since = "0.4.0", note = "parse checkpoints with engram-parser; plan
+from AnnTopology or HybridTopology")]` as of [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (PR #59). The package version
+in `Cargo.toml` is still `0.3.0`. They remain re-exported at the crate root
+(under `#[allow(deprecated)]`) so existing backends keep compiling, and their
+behavior is unchanged:
 
 - `GgufLoader::load(path) -> Result<GgufLayout>` (`architecture`, `tensor_count`).
 - `SafetensorsLoader::load(path) -> Result<SafetensorsLayout>` — header-only
@@ -89,13 +103,19 @@ for how `NeuromodSnn` maps these onto neuromod's vocabulary.
   with `Dtype` and `TensorRole`). `SafetensorsLayout::new` sets `tensor_count`
   from the manifest; deserialization recomputes it. `entries_with_role(role)` filters.
 
-Neither is called by `HybridNetwork::forward`. Concrete parse / mmap lives in
-**engram-parser**; this crate owns only the layout types.
+Neither is called by `HybridNetwork::forward`, and neither is planning input:
+plans compile from `HybridTopology`. GGUF / Safetensors parsing, mmap, layout
+discovery, tensor-role classification and topology discovery belong to
+**engram-parser**, the sole checkpoint-format owner. Do not add a new loader
+abstraction here. Removal is planned for a later minor release, no earlier than
+the release after engram-parser publishes its topology API (`CHANGELOG.md`
+"Deprecated"). `TensorRole`, `TensorManifestEntry` and `Dtype` are **not**
+deprecated; they stay as legacy inventory helpers.
 
 ## Related
 
-- [Implementing Backends](Implementing-Backends) · [Reference Backends](Reference-Backends) · [Capability Negotiation](Capability-Negotiation)
+- [Implementing Backends](Implementing-Backends) · [Reference Backends](Reference-Backends) · [Capability Negotiation](Capability-Negotiation) · [Topology](Topology)
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

@@ -7,6 +7,9 @@
 `src/plan.rs` (Linear RM-1804, issue #40). A typed `StageGraph` is compiled into
 a validated, immutable `HybridExecutionPlan`. Plans are **descriptions**: the
 existing hosts keep their numerical semantics and are not executed through the plan.
+Since [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb)
+(PR #59) format-neutral dimensions enter through `HybridTopology` (see [Topology](Topology));
+no GGUF or Safetensors type is needed to compile a plan.
 
 ## Building blocks
 
@@ -54,12 +57,19 @@ Serde: `to_json()` is deterministic pretty JSON; `from_json()` rebuilds the grap
 re-runs the full validation suite, and requires the stored order to equal the
 recomputed topological order.
 
-## Compatibility plans
+## Canonical and compatibility plans
 
 | Constructor | Stages | Errors |
 |-------------|--------|--------|
-| `from_hybrid_config(&HybridConfig)` | `ann.transformer` (Transformer) → `adapt.project_stimuli` (Adaptation) → `snn.step` (SpikingBlock) | `InvalidParameters` if `transformer.dim`, `max_seq_len`, `snn_input_channels` or `snn_lif_neurons` is 0 |
+| `from_topology(&HybridTopology)` | `ann.transformer` (Transformer) → `adapt.project_stimuli` (Adaptation) → `snn.step` (SpikingBlock) | `InvalidTopology { field }` if any of the four dimensions is 0, including a value mutated after `HybridTopology::new` |
+| `from_hybrid_config(&HybridConfig)` | same as `from_topology` | `InvalidParameters` if `transformer.dim`, `max_seq_len`, `snn_input_channels` or `snn_lif_neurons` is 0; otherwise builds a `HybridTopology` (`snn_lif_neurons` → `output_population`, label `None`) and calls `from_topology` |
+| `from_reverse_topology(&HybridTopology, mode, embed_dim)` | same as `from_reverse_path` | `InvalidTopology` for a zero topology dimension; `InvalidParameters` if `embed_dim` is 0. Uses `snn.output_population` as `n_neurons`; `embed_dim` is independent of `ann.hidden_dim` |
 | `from_reverse_path(mode, n_neurons, embed_dim)` | `snn.activity` (SpikingBlock) → `adapt.project_activity` (Adaptation) → `moe.router` (MoeRouter) | `InvalidParameters` if `n_neurons` or `embed_dim` is 0 |
+
+Forward-plan attributes: `ann.transformer` carries `last_axis` = hidden width and
+`max_sequence`; `adapt.project_stimuli` outputs `f32_exact([input_channels])` and
+records `hidden_dim`; `snn.step` records `num_neurons` = output population. The
+`architecture` label is never copied into the plan.
 
 `HybridNetwork::execution_plan()` overrides the config with backend-reported
 `dim`, `max_seq_len`, `num_channels` and `num_neurons` before building, so the
@@ -70,12 +80,15 @@ same for the reverse host. Plan failures surface as `HybridError::ExecutionPlan`
 
 `Empty`, `DuplicateStageName`, `UnknownStage`, `Disconnected`, `Cyclic`,
 `FeedbackNotPermitted`, `IncompatibleContract`, `InvalidDomain`,
-`InvalidContract`, `Inconsistent`, `InvalidParameters`, `NonSequentialStageId`.
+`InvalidContract`, `Inconsistent`, `InvalidParameters`, `InvalidTopology { field, reason }`,
+`NonSequentialStageId`. `InvalidTopology` (PR #59) is **breaking** for exhaustive
+downstream `match`; its `field` is one of `hidden_dim`, `max_seq_len`,
+`input_channels`, `output_population`.
 Negotiation adds four more — see [Capability Negotiation](Capability-Negotiation).
 The enum is exhaustive.
 
-Tests: `tests/execution_plan.rs` plus unit tests in `src/plan.rs`.
+Tests: `tests/execution_plan.rs`, `tests/topology_plan.rs`, plus unit tests in `src/plan.rs`.
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

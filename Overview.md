@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **rmems/hybrid-fusion**, grounded in `main` @ `1dc6dc9`.
+Wiki map for **rmems/hybrid-fusion**, grounded in `main` @ `506ff5b`.
 
 DeepWiki: https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-fusion?branch=main
 
@@ -21,6 +21,7 @@ DeepWiki: https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-
 | [Reverse Path](Reverse-Path) | SNN → MoE host |
 | [MoE Routing](MoE-Routing) | Pure gate math |
 | [Execution Plan](Execution-Plan) | Typed stage graph |
+| [Topology](Topology) | Format-neutral planning input |
 | [Capability Negotiation](Capability-Negotiation) | Backend ↔ stage checks |
 | [Neuromod Adapter](Neuromod-Adapter) | Feature `neuromod` |
 | [Projector](Projector) | Stimuli adapter |
@@ -37,4 +38,4 @@ DeepWiki: https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

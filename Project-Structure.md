@@ -13,11 +13,12 @@ hybrid-fusion/
 │   ├── routing.rs             # pure MoE math (softmax, top-k, entropy, synthetic gates)
 │   ├── projector.rs           # embed_to_stimuli*, project_spike_activity
 │   ├── plan.rs                # StageGraph, HybridExecutionPlan, PlanError
+│   ├── topology.rs            # AnnTopology, SnnTopology, HybridTopology, TopologySource
 │   ├── capabilities.rs        # BackendCapabilities, CapabilityNegotiation
 │   ├── capabilities/contract.rs
 │   ├── validate.rs            # private forward-path validators
 │   ├── tensor.rs
-│   ├── traits.rs              # Transformer, SpikingNetwork, ExpertRouter, loaders
+│   ├── traits.rs              # Transformer, SpikingNetwork, ExpertRouter, deprecated loader shims
 │   ├── types.rs               # configs, HybridOutput, Dtype, ProjectionMode, TensorRole
 │   ├── error.rs               # HybridError, ForwardValueStage
 │   ├── telemetry.rs           # Sentry helpers
@@ -29,7 +30,7 @@ hybrid-fusion/
 │       └── synthetic_router.rs
 ├── tests/
 │   ├── hybrid_network.rs  reverse_path.rs  execution_plan.rs
-│   ├── capability_negotiation.rs  neuromod_parity.rs
+│   ├── capability_negotiation.rs  neuromod_parity.rs  topology_plan.rs
 │   └── tensor_properties.rs   # proptest
 ├── examples/
 │   ├── simple_hybrid.rs       # needs backends
@@ -75,4 +76,4 @@ hybrid-fusion/
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

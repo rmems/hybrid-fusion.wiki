@@ -8,7 +8,8 @@
 
 - `HybridNetwork<T: Transformer, S: SpikingNetwork>` — forward ANN → SNN.
 - `ReverseHybridPath<R: ExpertRouter>` — reverse SNN activity → embedding → MoE route.
-- `plan` + `capabilities` — a typed `StageGraph` compiled into a validated
+- `topology` + `plan` + `capabilities` — format-neutral `HybridTopology`
+  dimensions, a typed `StageGraph` compiled into a validated
   `HybridExecutionPlan`, and side-effect-free `BackendCapabilities` that a
   `CapabilityNegotiation` checks against the plan. Both hosts expose
   `execution_plan()` as a structural description; numerical execution is **not**
@@ -21,7 +22,8 @@
 - Pure MoE routing math (`routing`)
 - `HybridNetwork` / `ReverseHybridPath` APIs and error boundaries
 - Stage-graph planning and capability negotiation (no device management)
-- Config / output types, checkpoint **layout** contracts (`GgufLoader`, `SafetensorsLoader`)
+- Neutral planning topology (`AnnTopology`, `SnnTopology`, `HybridTopology`, `TopologySource`) and plans compiled from it ([`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb), PR #59)
+- Config / output types; `GgufLoader` / `SafetensorsLoader` remain only as **deprecated** compatibility shims
 - Optional Sentry capture policy (runtime vs validation)
 
 ## Does not own
@@ -29,7 +31,7 @@
 | Concern | Crate |
 |---------|-------|
 | Tensor / transformer / MoE math | cortex-tensor |
-| GGUF / Safetensors parse, mmap | engram-parser |
+| GGUF / Safetensors parsing, mmap, layout discovery, tensor roles, topology discovery (sole checkpoint-format owner) | engram-parser (not a dependency; ANN dims arrive via `TopologySource`) |
 | LIF / Izhikevich dynamics | neuromod (used only behind the optional `neuromod` feature) |
 | SNN runtime / daemon | brainstem-daemon |
 
@@ -78,10 +80,15 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    CFG["HybridConfig / backends"] --> FHC["HybridExecutionPlan::from_hybrid_config<br/>ann.transformer → adapt.project_stimuli → snn.step"]
+    SRC["TopologySource / caller<br/>AnnTopology"] --> HT["HybridTopology<br/>(+ caller SnnTopology)"]
+    CFG["HybridConfig / HybridNetwork backends"] --> FHC["from_hybrid_config"]
+    FHC --> HT
+    HT --> FT["HybridExecutionPlan::from_topology<br/>ann.transformer → adapt.project_stimuli → snn.step"]
+    HT --> FRT["from_reverse_topology<br/>(+ mode, embed_dim)"]
     REV["ReverseHybridPath"] --> FRP["HybridExecutionPlan::from_reverse_path<br/>snn.activity → adapt.project_activity → moe.router"]
+    FRT --> FRP
     SG["StageGraph (custom)"] --> CMP["compile()"]
-    FHC --> PLAN["HybridExecutionPlan"]
+    FT --> PLAN["HybridExecutionPlan"]
     FRP --> PLAN
     CMP --> PLAN
     CAPS["Transformer::capabilities()<br/>SpikingNetwork::capabilities()"] --> NEG["CapabilityNegotiation<br/>offer · prefer · fallback_to"]
@@ -90,7 +97,11 @@ flowchart LR
     NEG --> REP["NegotiationReport or PlanError"]
 ```
 
-See [Execution Plan](Execution-Plan) and [Capability Negotiation](Capability-Negotiation).
+`HybridNetwork::execution_plan()` feeds backend-reported sizes through
+`from_hybrid_config`, which now builds a `HybridTopology` and calls
+`from_topology`; no GGUF or Safetensors type is on the planning path.
+
+See [Topology](Topology), [Execution Plan](Execution-Plan) and [Capability Negotiation](Capability-Negotiation).
 
 ## Related
 
@@ -98,4 +109,4 @@ See [Execution Plan](Execution-Plan) and [Capability Negotiation](Capability-Neg
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
