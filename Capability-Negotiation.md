@@ -31,8 +31,36 @@ need them instead of assuming a matching default.
 |---------|--------|
 | `Transformer` default | ANN, derived from `dim()` / `max_seq_len()` |
 | `SpikingNetwork` default | SNN, f32, channels, num_neurons, max_sequence 1, feature `step` |
-| `SimpleSnn` | default + `stateful`, `reset` |
-| `NeuromodSnn` | `"neuromod::SpikingNetwork"`, f32, channels, num_neurons, max_sequence 1, stateful, reset; features `step`, `caller_rng`, `plasticity`, `neuromodulation` |
+| `SimpleSnn` | default + `stateful`, `reset`; features `step` only. Its modulator gain heuristic is intentionally **not** advertised as `neuromodulation`, so negotiation never treats it as a substitute for `NeuromodSnn` |
+| `NeuromodSnn` | `"neuromod::SpikingNetwork"`, f32, channels, num_neurons, max_sequence 1, stateful, reset; features `step`, `caller_rng`, `plasticity`, `neuromodulation`; `frozen_evaluation` absent |
+
+Unit tests in `src/backends/simple_snn.rs` and `src/neuromod_adapter.rs` lock each
+report to real behavior: advertised width is exact, fired IDs stay inside the
+advertised population, advertised reset restores pre-step dynamics, and (for
+`NeuromodSnn`) the seeded RNG drives input encoding while plasticity and
+neuromodulation actually change weights. A backend that does not advertise
+`reset` gets the trait default, which returns an unsupported-operation error.
+
+## Alignment with cortex-tensor
+
+The report is checked against the capability reports rmems/cortex-tensor
+publishes (`SnnCapabilities` in `src/snn/mod.rs`, `AnnCapabilities` in
+`src/stage.rs`), per the module docs in `src/capabilities.rs`:
+
+- `backend_name`: cortex's neuromod adapter (`NeuromodNetwork`) and this
+  crate's `NeuromodSnn` both report `"neuromod::SpikingNetwork"`. Cortex's
+  reference executor reports `"reference"`.
+- `dtypes` corresponds to `AnnCapabilities::supported_dtypes`. The reference
+  executor here advertises F32 only; cortex's set is F32, F16, and BF16.
+- `AnnCapabilities::supported_tags` (stage kinds) is **not** mirrored. The
+  compiled plan records each stage's kind, but negotiation does not ask a
+  backend whether it can execute that kind. Translating a live cortex
+  `AnnExecutor` into this report is RM-1831.
+- `stateful` means the same as `AnnCapabilities::stateful`.
+- `caller_rng`, `plasticity`, `neuromodulation`, `frozen_evaluation` are the
+  `SnnCapabilities` flags. `reset` is not one of them: cortex requires
+  `SnnBackend::reset` on every backend, while this crate keeps reset optional.
+- Neither cortex report has a device field, so `device` stays a hint.
 
 ## `StageRequirement`
 
@@ -73,8 +101,13 @@ let report = CapabilityNegotiation::new(FallbackPolicy::Forbid)
 | `SemanticMismatch { stage, rejected, candidate, reason }` | Named fallback fits shape but not features |
 
 These four variants were added in #41 (**breaking** for exhaustive matches).
-Tests: `tests/capability_negotiation.rs` (35 tests).
+Tests: `tests/capability_negotiation.rs` (41 tests). PR #56 added rejection
+guarantees: an empty backend identity is rejected before selection, identical
+duplicate stage requirements are rejected, a malformed fallback preference is
+rejected before any requirement is evaluated, an unknown feature name never
+matches a report that omits it, `Forbid` never substitutes a named fallback, and
+`AllowNamed` does not fall through to another offer when the named fallback is absent.
 
 ---
 
-*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*

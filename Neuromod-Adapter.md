@@ -57,6 +57,13 @@ population and fired-ID domain. Use `num_neurons()` (or
 `"neuromod::SpikingNetwork"`: SNN, f32, channels, num_neurons, max_sequence 1,
 stateful, reset; features `step`, `caller_rng`, `plasticity`, `neuromodulation`.
 
+- `caller_rng` is the owned generator used by `step_with_rng`. Callers set it
+  with `with_seed` and `reseed`; `step` takes no separate RNG argument.
+- Every `step` uses neuromod's learning path. neuromod 0.7 also offers
+  `step_frozen_with_rng`, but this adapter does not call it, so
+  `frozen_evaluation` stays absent.
+- `capabilities()` does not step the network or touch the RNG.
+
 ## Smoke harness: `smoke/cortex-neuromod`
 
 A separate package (`publish = false`, not a workspace member, excluded from the
@@ -64,6 +71,10 @@ crate package) that runs one real cortex-tensor `ReferenceExecutor` embedding
 stage → `embed_to_stimuli_with_width` → `NeuromodSnn::with_seed(4, 4, 0x45_5EE5)`
 for 4 steps. It asserts finite values, in-range IDs, total spikes in `1..=16`, and
 identical fired indices across same-seed runs and after `reset()` + `reseed`.
+It also checks that `NeuromodSnn`'s capability report describes the fixture
+(f32, 4 channels, max_sequence 1, stateful, reset, the four features, no
+`frozen_evaluation`, host device) and that a short stimulus is rejected with
+`InputLengthMismatch`. ReferenceExecutor capabilities stay in cortex-tensor (RM-1831).
 cortex-tensor is pinned by git rev `5cbee81473ed69bd8e74d53e210ef64c02d232da`.
 
 ```sh
@@ -77,4 +88,4 @@ MSRV), even though the neuromod dependency itself only enters with the feature.
 
 ---
 
-*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*

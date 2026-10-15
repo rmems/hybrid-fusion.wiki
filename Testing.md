@@ -14,17 +14,17 @@ cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 | Suite | Path | Focus |
 |-------|------|-------|
 | Unit | `src/*.rs` | hybrid, projector, routing (incl. softmax non-finite policy), plan, capabilities, validate, telemetry |
-| Backends unit | `src/backends/*` | SimpleSnn / SimpleTransformer / routers |
-| Neuromod unit | `src/neuromod_adapter.rs` | sizing, payload limits, seeding, reset |
+| Backends unit | `src/backends/*` | SimpleSnn / SimpleTransformer / routers; SimpleSnn report vs. step/reset, trait-default reset error |
+| Neuromod unit | `src/neuromod_adapter.rs` | sizing, payload limits, seeding, reset, capability report vs. step/reset/learning |
 | Integration | `tests/hybrid_network.rs` (33) | public API, `try_new`, forward contracts, modulators |
 | Integration | `tests/reverse_path.rs` (7) | reverse host, weight-sum enforcement |
 | Integration | `tests/execution_plan.rs` (4) | compatibility plans, serde round trip |
-| Integration | `tests/capability_negotiation.rs` (35) | negotiation outcomes and every error variant |
+| Integration | `tests/capability_negotiation.rs` (41) | negotiation outcomes and every error variant |
 | Integration | `tests/neuromod_parity.rs` (4) | `NeuromodSnn` vs `SimpleSnn` contract parity + seeded replay; needs `neuromod` **and** `backends` |
 | Property | `tests/tensor_properties.rs` | proptest zero-dim rejection, tanh bounds, resize length |
-| Smoke | `smoke/cortex-neuromod` | real cortex-tensor embedding → `NeuromodSnn`, fixed seed `0x45_5EE5` |
+| Smoke | `smoke/cortex-neuromod` | real cortex-tensor embedding → `NeuromodSnn`, fixed seed `0x45_5EE5`; capability report matches the fixture |
 
-(Counts are `#[test]` functions at `0cbf460`.)
+(Counts are `#[test]` functions at `1dc6dc9`.)
 
 ## Guidance
 
@@ -34,4 +34,4 @@ cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 
 ---
 
-*Refreshed 2026-10-14 by Wiki Keeper (Grok Bot) from code at `main` @ [`0cbf460`](https://github.com/rmems/hybrid-fusion/commit/0cbf4602226941c09abacc93e3921cb35fea56ba) (package `0.3.0`, MSRV 1.99.0, through PR #55).*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`1dc6dc9`](https://github.com/rmems/hybrid-fusion/commit/1dc6dc9ee5ee5a9484159a491e6269a415024fa6) (package `0.3.0`, MSRV 1.99.0, through PR #58).*
