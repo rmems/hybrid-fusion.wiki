@@ -62,6 +62,7 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | [Errors](Errors) | HybridError, PlanError |
 | [Testing](Testing) | Unit, property, integration, smoke |
 | [CI and Quality](CI-and-Quality) | GitHub Actions, MSRV job |
+| [ADR 0001: Step Contract](ADR-0001-Step-Contract) | Proposed single ANN↔SNN step contract (docs only, PR #64) |
 | [Ecosystem](Ecosystem) | Sibling crates |
 | [Glossary](Glossary) | Terms |
 
@@ -90,4 +91,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`5bd1eff`](https://github.com/rmems/hybrid-fusion/commit/5bd1eff49f983d3298034abf7a49c24ab2d6ca4d) (package `0.3.0`, MSRV 1.99.0, through PR #64).*

@@ -40,10 +40,11 @@ hybrid-fusion/
 ├── smoke/cortex-neuromod/     # separate package, publish = false
 ├── docs/
 │   ├── implementing-backends.md
-│   └── extraction-map.md
+│   ├── extraction-map.md
+│   └── adr/0001-snn-step-contract.md   # proposed step contract (PR #64)
 ├── .github/workflows/ci.yml   # validate (stable) + msrv (1.99.0)
 ├── rust-toolchain.toml        # channel 1.99.0
-├── .agents/setup  .coderabbit.yaml  AGENTS.md  REVIEW.md  CHANGELOG.md
+├── .agents/setup  .coderabbit.yaml  AGENTS.md  CLAUDE.md  REVIEW.md  CHANGELOG.md
 └── Cargo.toml
 ```
 
@@ -69,11 +70,11 @@ hybrid-fusion/
 ## Packaging
 
 `Cargo.toml` `exclude` drops `.agents/`, `.coderabbit.yaml`, `.github/`,
-`.gitignore`, `AGENTS.md`, `REVIEW.md`, `docs/superpowers/`,
+`.gitignore`, `AGENTS.md`, `CLAUDE.md` (added with PR #60), `REVIEW.md`, `docs/superpowers/`,
 `rust-toolchain.toml`, and `smoke/`. `docs/implementing-backends.md` and
-`docs/extraction-map.md` **are** packaged. Release profile: `opt-level 3`, LTO,
+`docs/extraction-map.md` and `docs/adr/` **are** packaged. Release profile: `opt-level 3`, LTO,
 `codegen-units = 1`. The crate is standalone (`[workspace]` table detaches it).
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`5bd1eff`](https://github.com/rmems/hybrid-fusion/commit/5bd1eff49f983d3298034abf7a49c24ab2d6ca4d) (package `0.3.0`, MSRV 1.99.0, through PR #64).*
