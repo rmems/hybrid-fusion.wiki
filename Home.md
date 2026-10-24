@@ -63,6 +63,7 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | [Testing](Testing) | Unit, property, integration, smoke |
 | [CI and Quality](CI-and-Quality) | GitHub Actions, MSRV job |
 | [ADR 0001: Step Contract](ADR-0001-Step-Contract) | Proposed single ANN↔SNN step contract (docs only, PR #64) |
+| [Cross-Crate Contract](Cross-Crate-Contract) | Shapes, dtypes, non-finite policy and planned result tracks across engram-parser, cortex-tensor and hybrid-fusion (docs/contracts.md, #63) |
 | [Ecosystem](Ecosystem) | Sibling crates |
 | [Glossary](Glossary) | Terms |
 
