@@ -19,6 +19,7 @@ cargo build --features neuromod
 |-----|----------|
 | `NeuromodSnn::new(num_channels, num_neurons) -> Result<Self>` | Fixed default seed |
 | `NeuromodSnn::with_seed(num_channels, num_neurons, seed) -> Result<Self>` | Seeded deterministic replay |
+| `NeuromodSnn::identity_wired(num_channels, seed) -> Result<Self>` | PR #65 (cortex-tensor #91): `num_channels` LIF neurons, neuron *i* wired only to channel *i* at the maximum weight, the expert-*i*-at-neuron-*i* layout for [`SpikingExpertRouter`](Spiking-Router) |
 | `NeuromodSnn::MAX_MATRIX_BYTES` | 64 MiB |
 | `NeuromodSnn::pre_inference_matrix_bytes(inputs, outputs)` | Matrix payload (weights + eligibility + replay weights), not total RSS |
 
@@ -27,6 +28,10 @@ Zero dimensions or payloads above `MAX_MATRIX_BYTES` (including overflow) return
 cap any more (`MAX_LIF_NEURONS` was removed). Example from
 `examples/neuromod_memory.rs`: `with_seed(16_384, 8, 42)` → 2 MiB of matrix
 payload (512 KiB weights, 1 MiB eligibility, 512 KiB replay weights).
+
+Since PR #65 the internal `from_network` constructor is fallible: a LIF neuron with no strictly
+positive weight on an integrated channel, or a non-finite weight, is rejected at construction
+instead of staying silent forever (cortex-tensor #91).
 
 `num_channels()` is the stimulus width; `num_neurons()` is the output LIF
 population and fired-ID domain. Use `num_neurons()` (or
@@ -55,13 +60,14 @@ population and fired-ID domain. Use `num_neurons()` (or
 ## Capabilities
 
 `"neuromod::SpikingNetwork"`: SNN, f32, channels, num_neurons, max_sequence 1,
-stateful, reset; features `step`, `caller_rng`, `plasticity`, `neuromodulation`.
+stateful, reset; features `step`, `caller_rng`, `plasticity`, `neuromodulation`, `frozen_evaluation`.
 
 - `caller_rng` is the owned generator used by `step_with_rng`. Callers set it
   with `with_seed` and `reseed`; `step` takes no separate RNG argument.
-- Every `step` uses neuromod's learning path. neuromod 0.7 also offers
-  `step_frozen_with_rng`, but this adapter does not call it, so
-  `frozen_evaluation` stays absent.
+- `step` uses neuromod's learning path. Since PR #65 ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5), cortex-tensor #92) `step_frozen`
+  routes through neuromod 0.7's `step_frozen_with_rng`: weights, eligibility, thresholds/decay
+  and stored modulators stay bit-for-bit unchanged while runtime state advances, so the adapter
+  advertises `frozen_evaluation`.
 - `capabilities()` does not step the network or touch the RNG.
 
 ## Smoke harness: `smoke/cortex-neuromod`
@@ -72,8 +78,8 @@ stage → `embed_to_stimuli_with_width` → `NeuromodSnn::with_seed(4, 4, 0x45_5
 for 4 steps. It asserts finite values, in-range IDs, total spikes in `1..=16`, and
 identical fired indices across same-seed runs and after `reset()` + `reseed`.
 It also checks that `NeuromodSnn`'s capability report describes the fixture
-(f32, 4 channels, max_sequence 1, stateful, reset, the four features, no
-`frozen_evaluation`, host device) and that a short stimulus is rejected with
+(f32, 4 channels, max_sequence 1, stateful, reset, the five features including
+`frozen_evaluation` since PR #65, host device) and that a short stimulus is rejected with
 `InputLengthMismatch`. ReferenceExecutor capabilities stay in cortex-tensor (RM-1831).
 cortex-tensor is pinned by git rev `5cbee81473ed69bd8e74d53e210ef64c02d232da`.
 
@@ -88,4 +94,4 @@ MSRV), even though the neuromod dependency itself only enters with the feature.
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*

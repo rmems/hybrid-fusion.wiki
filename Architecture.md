@@ -54,8 +54,8 @@ flowchart TD
     P --> S["stimuli = pool → resize → tanh<br/>to num_channels, check finite"]
     S --> K["snn.step(stimuli, modulators or default)"]
     K -- Err --> T["telemetry::capture_error → Err"]
-    K -- Ok --> F{"every fired id < num_neurons?"}
-    F -- no --> E4["Err SnnStep (counter not advanced)"]
+    K -- Ok --> F{"every fired id < num_neurons<br/>and reported once?"}
+    F -- no --> E4["Err SnnSpikeOutOfRange / SnnDuplicateSpike<br/>(counter not advanced)"]
     F -- yes --> G["global_step += 1 → HybridOutput"]
 ```
 

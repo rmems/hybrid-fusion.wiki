@@ -18,7 +18,9 @@ hybrid-fusion/
 │   ├── capabilities/contract.rs
 │   ├── validate.rs            # private forward-path validators
 │   ├── tensor.rs
-│   ├── traits.rs              # Transformer, SpikingNetwork, ExpertRouter, deprecated loader shims
+│   ├── traits.rs              # Transformer, SpikingNetwork (step, step_frozen), ExpertRouter (route, gate_logits), deprecated loader shims
+│   ├── encoding.rs            # SpikeEncoder, SpikeDecoder, RateEncoder, SpikeCountDecoder (PR #65)
+│   ├── spiking_router.rs      # SpikingExpertRouter, SpikingRouteOutput (PR #65)
 │   ├── types.rs               # configs, HybridOutput, Dtype, ProjectionMode, TensorRole
 │   ├── error.rs               # HybridError, ForwardValueStage
 │   ├── telemetry.rs           # Sentry helpers
@@ -77,4 +79,4 @@ hybrid-fusion/
 
 ---
 
-*Refreshed 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`5bd1eff`](https://github.com/rmems/hybrid-fusion/commit/5bd1eff49f983d3298034abf7a49c24ab2d6ca4d) (package `0.3.0`, MSRV 1.99.0, through PR #64).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*

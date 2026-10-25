@@ -33,6 +33,16 @@ It is now **included** in the published crate package (only agent/CI/dev paths a
 | Using input width for `SpikeActivity::from_fired` | Use `num_neurons()` (RM-1940) |
 | Ignoring modulator defaults | Design for default `NeuroModulators` |
 
+## Frozen evaluation, boundary adapters, spiking router (from the guide, PR #65)
+
+`docs/implementing-backends.md` gained three sections in PR #65 ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5)):
+
+- **`step_frozen`**: override it only if the backend has a held-out path that leaves weights, eligibility traces and thresholds unchanged, and then add `frozen_evaluation` to `capabilities()`. Otherwise keep the fail-closed default.
+- **`SpikeEncoder` / `SpikeDecoder`**: return exactly `channels` stimuli or `num_neurons` readouts, declare the scheme with `encoding()` / `decoding()`, and treat an out-of-range fired ID as an error.
+- **`SpikingExpertRouter`**: the composed router must override `ExpertRouter::gate_logits`, and the backend's output population must cover the expert set; use `NeuromodSnn::identity_wired` when each expert needs its own neuron.
+
+See [Spiking Router](Spiking-Router).
+
 ## Migrating off format-specific loaders (from the guide, PR #59)
 
 `GgufLoader`, `GgufLayout`, `SafetensorsLoader` and `SafetensorsLayout` are
@@ -62,4 +72,4 @@ See [Topology](Topology).
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*

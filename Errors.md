@@ -21,18 +21,23 @@
 | `HiddenStateSeqLen { expected, got }` | Rank-2 sequence ≠ token count |
 | `HiddenStateDim { expected, got }` | Last axis ≠ `dim()` |
 | `HiddenStateDataLen { expected, got }` | Backing length ≠ shape product |
-| `NonFinite { stage, index }` | NaN/±Inf; `stage: ForwardValueStage` = `HiddenState` \| `Embedding` \| `Stimuli` |
+| `NonFinite { stage, index }` | NaN/±Inf; `stage: ForwardValueStage` = `HiddenState` \| `Embedding` \| `Stimuli` \| `EncoderStimulus` \| `DecoderReadout` (last two added in PR #65 for [`SpikingExpertRouter`](Spiking-Router)) |
 | `ZeroSnnChannels` | SNN reports zero input channels |
-| `SnnStep(String)` | SNN internal failure or fired ID outside output population |
+| `SnnStep(String)` | SNN internal failure; also the default `step_frozen` ("frozen evaluation is not supported by this backend") |
+| `SnnSpikeOutOfRange { neuron, num_neurons }` | Fired ID outside `0..num_neurons` (PR #65; was free-text `SnnStep`) |
+| `SnnDuplicateSpike { neuron }` | Backend reported the same neuron twice in one tick (PR #65) |
+| `SnnInvalidReadout { index, value }` | `SpikeDecoder` readout negative or ±Inf (NaN is `NonFinite`) (PR #65) |
 | `ExecutionPlan(PlanError)` | Plan build / negotiation failure (`#[from]`) |
 | `Io` / `Json` | From std / serde_json |
 
-Only `SnnStep` failures raised by `snn.step` are sent to Sentry from `forward`;
-validation and contract variants are returned without capture.
+Only errors returned by `snn.step` (or `step_frozen` in `SpikingExpertRouter`) are sent to Sentry;
+validation and contract variants, including the fired-ID checks, are returned without capture.
+
+PR #65 ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5)) added the three `Snn*` variants and the two `ForwardValueStage` values, a breaking change for downstream `match` arms, plus `HybridError::FIELD_SNN_NUM_NEURONS` (`"snn.num_neurons"`).
 
 `PlanError` (in `src/plan.rs`) is documented on [Execution Plan](Execution-Plan),
 [Topology](Topology) (`InvalidTopology`, PR #59) and [Capability Negotiation](Capability-Negotiation).
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*

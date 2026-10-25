@@ -4,9 +4,11 @@
 [PR #64](https://github.com/rmems/hybrid-fusion/pull/64)
 ([`5bd1eff`](https://github.com/rmems/hybrid-fusion/commit/5bd1eff49f983d3298034abf7a49c24ab2d6ca4d)),
 file [`docs/adr/0001-snn-step-contract.md`](https://github.com/rmems/hybrid-fusion/blob/main/docs/adr/0001-snn-step-contract.md).
-**No code ships with this ADR.** Everything below describes a plan; the current
-API is documented on [Traits](Traits), [Neuromod Adapter](Neuromod-Adapter) and
-[Errors](Errors). Tracking: issue [#61](https://github.com/rmems/hybrid-fusion/issues/61)
+The ADR file itself still reads "Proposed". Migration step 1 (the hybrid-fusion side) landed in
+[PR #65](https://github.com/rmems/hybrid-fusion/pull/65) ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5), 2026-10-25): `step_frozen`, `SpikeEncoder` / `SpikeDecoder`, `SpikingExpertRouter`,
+`ExpertRouter::gate_logits` (option (a)), the new error variants, `PortSpec` encoding fields, and the
+ported tests. The shipped API is documented on [Spiking Router](Spiking-Router), [Traits](Traits),
+[Neuromod Adapter](Neuromod-Adapter) and [Errors](Errors); the sections below are the ADR's plan as written. Tracking: issue [#61](https://github.com/rmems/hybrid-fusion/issues/61)
 (Linear RM-2205; the ADR is RM-2210), twin removal issue
 [cortex-tensor#137](https://github.com/rmems/cortex-tensor/issues/137).
 

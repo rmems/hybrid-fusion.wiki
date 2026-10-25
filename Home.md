@@ -22,6 +22,11 @@ checkpoint file), and the GGUF / Safetensors loader traits are deprecated shims
 crates; the one concrete backend in-tree is the optional, feature-gated
 `NeuromodSnn` adapter.
 
+Since [PR #65](https://github.com/rmems/hybrid-fusion/pull/65) ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5)) hybrid-fusion is the **single owner of the ANN↔SNN step contract**:
+`SpikingNetwork::step_frozen`, the `SpikeEncoder` / `SpikeDecoder` boundary adapters, and the
+`SpikingExpertRouter` spiking MoE host were folded in from cortex-tensor with its #91–#93 fixes
+(see [Spiking Router](Spiking-Router)). It is breaking: new `HybridError` variants and `PortSpec` fields.
+
 ## Forward pipeline
 
 ```text
@@ -49,6 +54,7 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | [HybridNetwork](HybridNetwork) | Forward orchestrator API |
 | [Reverse Path](Reverse-Path) | ReverseHybridPath: SNN activity → embedding → MoE |
 | [MoE Routing](MoE-Routing) | Pure routing math, softmax non-finite policy |
+| [Spiking Router](Spiking-Router) | SpikeEncoder / SpikeDecoder, SpikingExpertRouter (PR #65) |
 | [Execution Plan](Execution-Plan) | StageGraph → HybridExecutionPlan |
 | [Topology](Topology) | AnnTopology / SnnTopology / HybridTopology / TopologySource |
 | [Capability Negotiation](Capability-Negotiation) | BackendCapabilities, CapabilityNegotiation |
@@ -62,7 +68,7 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | [Errors](Errors) | HybridError, PlanError |
 | [Testing](Testing) | Unit, property, integration, smoke |
 | [CI and Quality](CI-and-Quality) | GitHub Actions, MSRV job |
-| [ADR 0001: Step Contract](ADR-0001-Step-Contract) | Proposed single ANN↔SNN step contract (docs only, PR #64) |
+| [ADR 0001: Step Contract](ADR-0001-Step-Contract) | Single ANN↔SNN step contract (ADR in PR #64; hybrid-fusion side implemented in PR #65) |
 | [Cross-Crate Contract](Cross-Crate-Contract) | Shapes, dtypes, non-finite policy and planned result tracks across engram-parser, cortex-tensor and hybrid-fusion (docs/contracts.md, #63) |
 | [Ecosystem](Ecosystem) | Sibling crates |
 | [Glossary](Glossary) | Terms |
@@ -92,4 +98,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Refreshed 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`5bd1eff`](https://github.com/rmems/hybrid-fusion/commit/5bd1eff49f983d3298034abf7a49c24ab2d6ca4d) (package `0.3.0`, MSRV 1.99.0, through PR #64).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*

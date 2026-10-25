@@ -31,6 +31,7 @@ reset or optional features. It must not run `hidden_states` or mutate `self`.
 
 ```rust
 fn step(&mut self, stimuli: &[f32], modulators: &NeuroModulators) -> Result<Vec<usize>>;
+fn step_frozen(&mut self, stimuli: &[f32], modulators: &NeuroModulators) -> Result<Vec<usize>> { /* default: SnnStep error */ }
 fn num_channels(&self) -> usize;                 // stimulus input width
 fn num_neurons(&self) -> usize { self.num_channels() }   // output population
 fn reset(&mut self) -> Result<()> { /* default: unsupported-operation error */ }
@@ -41,8 +42,14 @@ fn capabilities(&self) -> BackendCapabilities { /* default */ }
   consumes exactly `num_channels()` stimuli in **[-1, 1]** and returns output
   neuron IDs in `0..num_neurons()`. Backends with unequal widths **must**
   override `num_neurons`.
+- Since PR #65 ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5)) this is the **single ANN↔SNN step contract** for the stack: cortex-tensor's
+  `SnnBackend` surface folded into it. The boundary adapters are `SpikeEncoder` / `SpikeDecoder`
+  and the routing host is `SpikingExpertRouter` (see [Spiking Router](Spiking-Router)).
 - The host rejects zero channels or zero neurons before stepping and rejects any
-  fired ID `>= num_neurons()`.
+  fired ID `>= num_neurons()` (`SnnSpikeOutOfRange`) or reported twice (`SnnDuplicateSpike`).
+- `step_frozen` is a held-out tick that must not change weights, eligibility traces or
+  thresholds. The default **fails closed** like `reset`; an override must also advertise the
+  `frozen_evaluation` feature in `capabilities()`.
 - `reset`: backends that advertise `BackendCapabilities::reset` must override it.
 - Default `capabilities()`: SNN domain, `f32`, channels, output population, a
   one-step temporal window, feature `step`. It does not claim cross-call state,
@@ -54,11 +61,18 @@ fn capabilities(&self) -> BackendCapabilities { /* default */ }
 fn num_experts(&self) -> usize;  // > 0
 fn top_k(&self) -> usize;        // 1..=num_experts()
 fn route(&mut self, embedding: &[f32]) -> Result<ExpertRouteOutput>;
+fn gate_logits(&mut self, embedding: &[f32]) -> Result<Vec<f32>> { /* default: InvalidConfig */ }
 ```
 
 Successful results must satisfy the `ExpertRouteOutput` invariants (finite,
 non-negative weights summing to 1 within `WEIGHT_SUM_TOLERANCE`; distinct top-k
 indices `< num_experts()`). Empty embeddings must error. See [MoE Routing](MoE-Routing).
+
+`gate_logits` (PR #65) returns the pre-softmax scores that `route` normalizes: exactly
+`num_experts()` values, the same scores `route` uses, and no state change on a rejected call.
+The default fails closed with `InvalidConfig`, so a router that only has normalized weights
+cannot be composed into `SpikingExpertRouter`; `StubExpertRouter` and `SyntheticExpertRouter`
+override it.
 
 ## `SpikeActivity` (reverse-path input)
 
@@ -114,8 +128,8 @@ deprecated; they stay as legacy inventory helpers.
 
 ## Related
 
-- [Implementing Backends](Implementing-Backends) · [Reference Backends](Reference-Backends) · [Capability Negotiation](Capability-Negotiation) · [Topology](Topology)
+- [Spiking Router](Spiking-Router) · [Implementing Backends](Implementing-Backends) · [Reference Backends](Reference-Backends) · [Capability Negotiation](Capability-Negotiation) · [Topology](Topology)
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*

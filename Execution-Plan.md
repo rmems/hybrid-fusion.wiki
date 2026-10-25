@@ -18,7 +18,7 @@ no GGUF or Safetensors type is needed to compile a plan.
 | `StageId` | Deterministic ID assigned at insertion (`index()`, displays as an ID) |
 | `StageKind` | `Embedding`, `Attention`, `DenseMlp`, `Transformer`, `MoeRouter`, `MoeExperts`, `Adaptation`, `SpikingBlock`, `Readout` |
 | `ExecutionDomain` | `Auto` (default), `Ann`, `Snn`, `Moe`, `Adapter` |
-| `PortSpec` | `dtype: Option<Dtype>` + `dims: Vec<DimSpec>`; `dims: []` means rank-unconstrained. Helpers `any()`, `f32(dims)`, `f32_exact(&[..])` |
+| `PortSpec` | `dtype: Option<Dtype>` + `dims: Vec<DimSpec>`; `dims: []` means rank-unconstrained; optional `encoding` / `decoding` (PR #65). Helpers `any()`, `f32(dims)`, `f32_exact(&[..])`, `with_encoding`, `with_decoding` |
 | `DimSpec` | `Any`, `Fixed(n)` (n > 0), `Symbolic("seq")` (unifies across the plan) |
 | `Edge` / `EdgeKind` | `Forward` (must form a DAG, defines order) or `Feedback` (explicit recurrent edge; excluded from ordering, still contract-checked, needs `allow_feedback(true)`) |
 | `Stage` | `id`, unique `name`, `kind`, `domain`, `input`/`output` `PortSpec`, sorted `attrs` map |
@@ -46,6 +46,10 @@ no GGUF or Safetensors type is needed to compile a plan.
 known endpoints, feedback opt-in, domain legality, per-stage contract sanity,
 forward acyclicity (Kahn's algorithm in `StageId` order, deterministic), full
 forward reachability, and per-edge port-contract unification.
+
+### Spike encoding and decoding on ports
+
+PR #65 ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5)) added `encoding: Option<SpikeEncoding>` and `decoding: Option<SpikeDecoding>` to `PortSpec` (`#[serde(default)]`, so older plan JSON still loads; struct literals must add the fields). They mirror `SpikeEncoder::encoding` / `SpikeDecoder::decoding` (see [Spiking Router](Spiking-Router)). On an edge into a consumer that declares one, the producer must declare the same scheme and the same timestep count (encoding) or window (decoding); otherwise `compile()` fails with `PlanError::IncompatibleContract`. A difference in `range` alone is not an error, since the projector already bounds stimuli.
 
 ## `HybridExecutionPlan`
 

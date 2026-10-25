@@ -57,8 +57,10 @@ need not equal input width.
 
 - `snn.step` errors are captured via `telemetry::capture_error` (Sentry when the
   feature is on) and returned.
-- A fired ID `>= num_neurons()` returns `SnnStep` without incrementing
-  `global_step` (the backend may already have advanced; no rollback is implied).
+- A fired ID `>= num_neurons()` returns `SnnSpikeOutOfRange { neuron, num_neurons }` and a
+  neuron reported twice in one tick returns `SnnDuplicateSpike { neuron }`, both without
+  incrementing `global_step` (the backend may already have advanced; no rollback is implied).
+  Before PR #65 ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5)) an out-of-range ID was a free-text `SnnStep` and duplicates were not checked.
 
 ## Channel width
 
@@ -67,4 +69,4 @@ Stimuli length comes from **`snn.num_channels()`**; `try_new` makes it equal to
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*
