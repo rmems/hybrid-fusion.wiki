@@ -13,7 +13,7 @@ cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 
 | Suite | Path | Focus |
 |-------|------|-------|
-| Unit | `src/*.rs` | hybrid, projector, routing (incl. softmax non-finite policy), plan, capabilities, validate, telemetry |
+| Unit | `src/*.rs` | hybrid, projector, routing (incl. softmax non-finite policy, and since #70 a randomized differential test of `top_k_indices` against the old stable full sort with NaN, ±0, +Inf and heavy ties, plus an ignored stress test at `MAX_REASONABLE_EXPERTS` run with `cargo test --release -- --ignored top_k_stress`), plan, capabilities, validate, telemetry |
 | Backends unit | `src/backends/*` | SimpleSnn / SimpleTransformer / routers; SimpleSnn report vs. step/reset, trait-default reset error |
 | Neuromod unit | `src/neuromod_adapter.rs` | sizing, payload limits, seeding, reset, capability report vs. step/reset/learning |
 | Integration | `tests/hybrid_network.rs` (41) | public API, `try_new`, forward contracts, modulators, JSON round trip and NaN fail-closed (PR #66), post-step fired-set validation: duplicate, boundary, empty, order, recovery (PR #68), duplicate-index rejection (PR #67) |

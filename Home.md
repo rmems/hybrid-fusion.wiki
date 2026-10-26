@@ -98,4 +98,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`6a4920f`](https://github.com/rmems/hybrid-fusion/commit/6a4920f) (package `0.3.0`, MSRV 1.99.0, through PR #69).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ea230f7`](https://github.com/rmems/hybrid-fusion/commit/ea230f7) (package `0.3.0`, MSRV 1.99.0, through PR #70).*
