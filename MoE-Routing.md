@@ -13,7 +13,7 @@
 | `synthetic_gate_scores(num_experts, embedding)` | Synthetic gate scores from an embedding. Partitions the embedding across experts so **every** element is used (base chunk `width / num_experts`, the first `width % num_experts` experts get one extra element; when `num_experts > width`, the first `width` experts each get one element and the rest score `0.0`). Empty embedding → zeros per expert; zero experts → empty vec. |
 | `softmax(scores) -> Result<Vec<f32>>` | Normalize gate scores into a distribution (the recommended way to build a normalized weight vector). Denominator accumulated in `f64`. See the non-finite policy below. |
 | `top_k_indices(weights, top_k)` | Indices of the `top_k` largest weights. |
-| `routing_entropy(weights)` | Shannon entropy of a gate distribution (routing telemetry). |
+| `routing_entropy(weights)` | Shannon entropy normalized by `ln(n)` into `[0, 1]` (routing telemetry). Since [PR #69](https://github.com/rmems/hybrid-fusion/pull/69) ([`6a4920f`](https://github.com/rmems/hybrid-fusion/commit/6a4920f)) finite positive weights are renormalized to sum to one in `f64` first, so the result is scale invariant (`[1.0, 3.0]` equals `[0.25, 0.75]`); zero, negative and non-finite weights are ignored while `n` stays the input length. No positive finite mass, empty, or single-weight input returns `0.0`. |
 | `route_synthetic(embedding, num_experts, top_k)` | One-call synthetic route → `Result<(weights, top_k_indices, entropy)>`. Errors on empty embeddings, `num_experts == 0`, `top_k == 0`, `num_experts > MAX_REASONABLE_EXPERTS` (1,000,000), or any NaN gate score (NaN in the embedding, or `+Inf` and `-Inf` in one expert's chunk). |
 
 ### `softmax` non-finite policy (RM-1442, PR #54 — breaking)

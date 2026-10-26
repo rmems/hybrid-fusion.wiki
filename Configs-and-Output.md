@@ -53,7 +53,7 @@ Only serialization is guarded. Strict JSON cannot carry a non-finite number, so 
 
 ## Other types in `src/types.rs`
 
-- `ProjectionMode` — `RateSum`, `TemporalHistogram`, `MembraneSnapshot`, `SpikingTernary` (see [Reverse Path](Reverse-Path)).
+- `ProjectionMode` — `RateSum`, `TemporalHistogram`, `MembraneSnapshot`, `SpikingTernary` (an alias of `RateSum`; see [Reverse Path](Reverse-Path)).
 - `Dtype` — full Safetensors header vocabulary (incl. `U16`/`U32`/`U64`, `F4`, `F6_*`, `F8_*`, `C64`).
 - `TensorRole` (`from_name` name-only heuristic; shape is not consulted) and `TensorManifestEntry` for the deprecated `SafetensorsLayout`. Both are legacy inventory helpers and are **not** deprecated; they are not planning input (`HybridTopology` is). Topology and role discovery move to engram-parser [#88](https://github.com/rmems/engram-parser/issues/88) (PR #59).
 

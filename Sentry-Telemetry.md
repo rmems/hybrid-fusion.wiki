@@ -10,7 +10,7 @@ Optional feature **`sentry`** (sentry-rust 0.34, reduced default features + rust
 
 | Path | Sentry? |
 |------|---------|
-| Validation / contract errors (`InputLengthMismatch`, `ConfigMismatch`, `HiddenState*`, `NonFinite`, `ZeroSnnChannels`, out-of-range fired ID) | **No** |
+| Validation / contract errors (`InputLengthMismatch`, `ConfigMismatch`, `HiddenState*`, `NonFinite`, `ZeroSnnChannels`, out-of-range or duplicate fired ID) | **No** (duplicate/out-of-range rejection asserted by `tests/sentry_contract_rejection.rs`, [PR #68](https://github.com/rmems/hybrid-fusion/pull/68)) |
 | `snn.step` / backend runtime failures | **Yes** (`telemetry::capture_error`) |
 | App panics | Via client panic feature when initialized |
 

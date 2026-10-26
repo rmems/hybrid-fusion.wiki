@@ -78,7 +78,7 @@ override it.
 
 `spike_train: Vec<Vec<usize>>`, `potentials: Vec<f32>`, `iz_potentials: Vec<f32>`.
 `SpikeActivity::from_fired(fired, n_neurons) -> Result<Self>` builds a one-step bag
-with zeroed membranes; it errors on `n_neurons == 0` or any index `>= n_neurons`.
+with zeroed membranes and empty `iz_potentials`; it errors on `n_neurons == 0`, any index `>= n_neurons`, or a repeated index ([PR #67](https://github.com/rmems/hybrid-fusion/pull/67) ([`1d6cbdd`](https://github.com/rmems/hybrid-fusion/commit/1d6cbdd), breaking): a timestep is a set).
 An empty `fired` is a valid silent step. Pass the **output population**
 (`snn.num_neurons()` or `HybridOutput.num_neurons`), not the input width.
 

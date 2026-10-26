@@ -52,7 +52,7 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | [Architecture](Architecture) | Ownership and data flow (Mermaid) |
 | [Traits](Traits) | Transformer, SpikingNetwork, ExpertRouter, TopologySource, deprecated loaders |
 | [HybridNetwork](HybridNetwork) | Forward orchestrator API |
-| [Reverse Path](Reverse-Path) | ReverseHybridPath: SNN activity → embedding → MoE |
+| [Reverse Path](Reverse-Path) | ReverseHybridPath: SNN activity → embedding → MoE; a timestep is a set and `SpikingTernary` aliases `RateSum` (PR #67) |
 | [MoE Routing](MoE-Routing) | Pure routing math, softmax non-finite policy |
 | [Spiking Router](Spiking-Router) | SpikeEncoder / SpikeDecoder, SpikingExpertRouter (PR #65) |
 | [Execution Plan](Execution-Plan) | StageGraph → HybridExecutionPlan |
@@ -98,4 +98,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5) (package `0.3.0`, MSRV 1.99.0, through PR #66).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`6a4920f`](https://github.com/rmems/hybrid-fusion/commit/6a4920f) (package `0.3.0`, MSRV 1.99.0, through PR #69).*
