@@ -61,7 +61,7 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | [Neuromod Adapter](Neuromod-Adapter) | `NeuromodSnn` over neuromod 0.7 |
 | [Projector](Projector) | Pool / resize / tanh |
 | [Tensor](Tensor) | Lightweight owned tensor |
-| [Configs and Output](Configs-and-Output) | HybridConfig, HybridOutput |
+| [Configs and Output](Configs-and-Output) | HybridConfig, HybridOutput, fail-closed JSON policy for non-finite values (PR #66) |
 | [Reference Backends](Reference-Backends) | SimpleTransformer, SimpleSnn (mock), routers |
 | [Implementing Backends](Implementing-Backends) | Guide summary |
 | [Sentry Telemetry](Sentry-Telemetry) | Optional error capture |
@@ -98,4 +98,4 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5) (package `0.3.0`, MSRV 1.99.0, through PR #66).*

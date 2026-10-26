@@ -28,7 +28,7 @@
 | `SnnDuplicateSpike { neuron }` | Backend reported the same neuron twice in one tick (PR #65) |
 | `SnnInvalidReadout { index, value }` | `SpikeDecoder` readout negative or ±Inf (NaN is `NonFinite`) (PR #65) |
 | `ExecutionPlan(PlanError)` | Plan build / negotiation failure (`#[from]`) |
-| `Io` / `Json` | From std / serde_json |
+| `Io` / `Json` | From std / serde_json. Since PR #66 (RM-1465) serializing a record with a non-finite `f32` field yields a `serde_json::Error` that surfaces here as `Json` |
 
 Only errors returned by `snn.step` (or `step_frozen` in `SpikingExpertRouter`) are sent to Sentry;
 validation and contract variants, including the fired-ID checks, are returned without capture.
@@ -40,4 +40,4 @@ PR #65 ([`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5)) adde
 
 ---
 
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5) (package `0.3.0`, MSRV 1.99.0, through PR #66).*

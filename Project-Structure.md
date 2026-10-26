@@ -18,6 +18,7 @@ hybrid-fusion/
 │   ├── capabilities/contract.rs
 │   ├── validate.rs            # private forward-path validators
 │   ├── tensor.rs
+│   ├── serde_finite.rs        # fail-closed f32 serialize policy for record types (PR #66, RM-1465)
 │   ├── traits.rs              # Transformer, SpikingNetwork (step, step_frozen), ExpertRouter (route, gate_logits), deprecated loader shims
 │   ├── encoding.rs            # SpikeEncoder, SpikeDecoder, RateEncoder, SpikeCountDecoder (PR #65)
 │   ├── spiking_router.rs      # SpikingExpertRouter, SpikingRouteOutput (PR #65)
@@ -79,4 +80,4 @@ hybrid-fusion/
 
 ---
 
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5) (package `0.3.0`, MSRV 1.99.0, through PR #66).*

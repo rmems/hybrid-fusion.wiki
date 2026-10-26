@@ -66,10 +66,14 @@ See [Topology](Topology).
 - `SpikeActivity::from_fired(fired, snn.num_neurons())` and configure the reverse host
   with the same output count.
 
+## Persisting to JSON (RM-1465)
+
+The guide gained this section in [PR #66](https://github.com/rmems/hybrid-fusion/pull/66) ([`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5)): `NeuroModulators`, `HybridOutput`, `ExpertRouteOutput`, `SpikingRouteOutput`, `SpikeActivity` and `Tensor` return a serde error naming the field, index and value when any field is NaN or ±Inf, instead of writing `null`. Clamp or reject non-finite telemetry before building the struct, and wrap serialization with `?` so the error surfaces as `HybridError::Json`. `REVIEW.md` has a matching checklist item.
+
 ## Related
 
 - [Traits](Traits) · [Topology](Topology) · [Reference Backends](Reference-Backends) · [Neuromod Adapter](Neuromod-Adapter) · [Capability Negotiation](Capability-Negotiation)
 
 ---
 
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5) (package `0.3.0`, MSRV 1.99.0, through PR #66).*

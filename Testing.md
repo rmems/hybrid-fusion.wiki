@@ -16,8 +16,8 @@ cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 | Unit | `src/*.rs` | hybrid, projector, routing (incl. softmax non-finite policy), plan, capabilities, validate, telemetry |
 | Backends unit | `src/backends/*` | SimpleSnn / SimpleTransformer / routers; SimpleSnn report vs. step/reset, trait-default reset error |
 | Neuromod unit | `src/neuromod_adapter.rs` | sizing, payload limits, seeding, reset, capability report vs. step/reset/learning |
-| Integration | `tests/hybrid_network.rs` (33) | public API, `try_new`, forward contracts, modulators |
-| Integration | `tests/reverse_path.rs` (7) | reverse host, weight-sum enforcement |
+| Integration | `tests/hybrid_network.rs` (34) | public API, `try_new`, forward contracts, modulators, JSON round trip and NaN fail-closed (PR #66) |
+| Integration | `tests/reverse_path.rs` (8) | reverse host, weight-sum enforcement, reverse-path JSON policy (PR #66) |
 | Integration | `tests/execution_plan.rs` (4) | compatibility plans, serde round trip |
 | Integration | `tests/topology_plan.rs` (9) | neutral topology planning: equality with `from_hybrid_config`, independent SNN axes, zero-field errors, serde rejection, mock `TopologySource`, reverse embed width |
 | Integration | `tests/capability_negotiation.rs` (41) | negotiation outcomes and every error variant |
@@ -35,4 +35,4 @@ cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5) (package `0.3.0`, MSRV 1.99.0, through PR #66).*

@@ -28,9 +28,9 @@ engram `TensorDType`, cortex's private `TensorKind` and hybrid-fusion's `types::
 | cortex math (`src/tensor/finite.rs`) | NaN propagates; softmax, norms, activations and reductions define specific ±Inf outputs |
 | cortex `Tensor` serde | fails closed: serialize errors, deserialize rejects |
 | hybrid-fusion forward path | rejects any non-finite input with `HybridError::NonFinite { stage, index }` before `SpikingNetwork::step` |
-| hybrid-fusion `Tensor` / `HybridOutput` serde | plain `serde` derives (`src/tensor.rs`), so NaN/±Inf write as JSON `null` and fail to read back |
+| hybrid-fusion record serde | since [PR #66](https://github.com/rmems/hybrid-fusion/pull/66) ([`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5)) serialization fails closed on NaN/±Inf for `Tensor`, `HybridOutput`, `ExpertRouteOutput`, `SpikingRouteOutput`, `SpikeActivity` and `NeuroModulators` (`src/serde_finite.rs`); deserialization is plain serde, since strict JSON has no non-finite spelling |
 
-So a checkpoint with a NaN weight loads fine and only fails once hybrid-fusion's forward path sees it, and the two crates' JSON policies are opposite (gaps 5–9).
+So a checkpoint with a NaN weight loads fine and only fails once hybrid-fusion's forward path sees it (gaps 5–6, 8). `docs/contracts.md` was written against `506ff5b` and still lists the JSON gaps 7 and 9 (lossy `null` on write, opposite policies); on `main` both crates now refuse to serialize non-finite values, and #66 did not update that file.
 
 ## Result tracks (planned)
 

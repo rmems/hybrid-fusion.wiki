@@ -45,6 +45,12 @@ Note: `snn_lif_neurons` / `snn_izh_neurons` are construction hints. `HybridNetwo
 
 All serde-serializable. The three MoE fields are `Some` only when reverse-path routing ran. Deserializing an older record without `num_neurons` fails (no serde default); recover the true population from run metadata rather than from `stimuli.len()` or `max(fired)+1`.
 
+## JSON serialization policy (RM-1465)
+
+Since [PR #66](https://github.com/rmems/hybrid-fusion/pull/66) ([`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5), breaking) the `Serialize` impls of every `f32`-bearing record type fail closed on non-finite values through the private `src/serde_finite.rs` module: `HybridOutput` (`embedding`, `stimuli`, `expert_weights`, `routing_entropy`), `ExpertRouteOutput`, `SpikingRouteOutput` (`hidden_gain` plus the nested route), `SpikeActivity` (`potentials`, `iz_potentials`), `NeuroModulators` and `Tensor`. A NaN or ±Inf returns a serde error naming the field, index and value (for example `HybridOutput.embedding[1] is NaN: …`) instead of letting `serde_json` write `null`; through `serde_json` that is a `serde_json::Error`, which `HybridError::Json` wraps with `?`.
+
+Only serialization is guarded. Strict JSON cannot carry a non-finite number, so deserialization is unchanged and `null` is still the wire spelling of `None` for optional fields. Records written by pre-#66 code may hold a `"routing_entropy": null` that was really NaN, so re-derive that value rather than trusting it. Callers that must persist non-finite values should store raw buffers in a binary format, not these record types.
+
 ## Other types in `src/types.rs`
 
 - `ProjectionMode` — `RateSum`, `TemporalHistogram`, `MembraneSnapshot`, `SpikingTernary` (see [Reverse Path](Reverse-Path)).
@@ -53,4 +59,4 @@ All serde-serializable. The three MoE fields are `Some` only when reverse-path r
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5) (package `0.3.0`, MSRV 1.99.0, through PR #66).*

@@ -22,10 +22,10 @@ pub struct Tensor {
 
 `from_vec`, `zeros`, `data` / `data_mut`, `shape`, `ndim`, `numel`.
 
-Serde derive for serialize/deserialize.
+Serde serialize/deserialize. Since [PR #66](https://github.com/rmems/hybrid-fusion/pull/66) ([`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5)) serialization fails closed on any NaN/±Inf element with an error naming the index, instead of writing JSON `null`; deserialization is unchanged. See [Configs and Output](Configs-and-Output#json-serialization-policy-rm-1465).
 
 This is **not** cortex-tensor’s full math tensor — only a DTO for hidden states crossing the orchestration boundary.
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ade36a5`](https://github.com/rmems/hybrid-fusion/commit/ade36a5) (package `0.3.0`, MSRV 1.99.0, through PR #66).*
