@@ -1,10 +1,10 @@
 # hybrid-fusion
 
-![Banner](images/banner.jpg)
+![Structured grid cells and spiking waveforms meeting in the center through a clean adapter seam](assets/wiki-cover.png)
+
+*Wiki cover illustration by Codex (OpenAI).*
 
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-fusion?branch=main)
-
-![Wiki hero](assets/hero-16x9.jpg)
 
 **Backend-agnostic pure-Rust orchestrator for hybrid transformer ↔ SNN stacks.**
 
