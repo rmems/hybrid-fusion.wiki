@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 Wiki map for **rmems/hybrid-fusion**, grounded in `main` @ `506ff5b`.
 
 DeepWiki: https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-fusion?branch=main
@@ -29,7 +27,6 @@ DeepWiki: https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-
 | [Configs and Output](Configs-and-Output) | Types |
 | [Reference Backends](Reference-Backends) | Feature `backends` |
 | [Implementing Backends](Implementing-Backends) | Contract guide |
-| [Sentry Telemetry](Sentry-Telemetry) | Optional monitoring |
 | [Errors](Errors) | Error taxonomy |
 | [Testing](Testing) | Test matrix |
 | [CI and Quality](CI-and-Quality) | CI |
@@ -37,5 +34,3 @@ DeepWiki: https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-
 | [Glossary](Glossary) | Terms |
 
 ---
-
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 `src/plan.rs` (Linear RM-1804, issue #40). A typed `StageGraph` is compiled into
 a validated, immutable `HybridExecutionPlan`. Plans are **descriptions**: the
 existing hosts keep their numerical semantics and are not executed through the plan.
@@ -95,4 +93,10 @@ Tests: `tests/execution_plan.rs`, `tests/topology_plan.rs`, plus unit tests in `
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*
+## Dry-run placement
+
+`PlacementPolicy` assigns each discovered stage to `Ann`, `Snn`, `Hybrid` (the adapter boundary), or `Preserve`. `PlacementPlanner::dry_run` validates the complete assignment and compiles an inspectable `PlacementReport` containing a `HybridExecutionPlan`. `dry_run_plan` applies the policy to an existing plan.
+
+When backend capability reports are supplied, the planner checks that every resolved domain is covered. Backend selection remains a separate execution concern. Neither dry-run entry point runs inference.
+
+[Placement implementation](https://github.com/rmems/hybrid-fusion/blob/c07eec7de98f02fad2461978cfceb4043e1b591d/src/placement.rs) | [Placement tests](https://github.com/rmems/hybrid-fusion/blob/c07eec7de98f02fad2461978cfceb4043e1b591d/tests/placement_policy.rs)

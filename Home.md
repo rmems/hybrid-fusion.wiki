@@ -6,8 +6,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 **Backend-agnostic pure-Rust orchestrator for hybrid transformer ↔ SNN stacks.**
 
 **Version:** 0.3.0 (not published to crates.io; use the git dependency) | **Edition:** 2024 | **MSRV:** 1.99.0 | **License:** MIT OR Apache-2.0
@@ -64,7 +62,6 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | [Configs and Output](Configs-and-Output) | HybridConfig, HybridOutput, fail-closed JSON policy for non-finite values (PR #66) |
 | [Reference Backends](Reference-Backends) | SimpleTransformer, SimpleSnn (mock), routers |
 | [Implementing Backends](Implementing-Backends) | Guide summary |
-| [Sentry Telemetry](Sentry-Telemetry) | Optional error capture |
 | [Errors](Errors) | HybridError, PlanError |
 | [Testing](Testing) | Unit, property, integration, smoke |
 | [CI and Quality](CI-and-Quality) | GitHub Actions, MSRV job |
@@ -80,7 +77,6 @@ fired_neurons: Vec<usize>  (each < snn.num_neurons())  +  HybridOutput
 | *(none)* | yes | Core orchestration, routing, topology, plan, capabilities |
 | `backends` | off | `SimpleTransformer`, `SimpleSnn` (mock), `SyntheticExpertRouter`, `StubExpertRouter` |
 | `neuromod` | off | `NeuromodSnn` real SNN adapter (pulls `neuromod` 0.7 + `rand`) |
-| `sentry` | off | Re-export + capture on SNN/runtime errors |
 
 ## Quick Commands
 
@@ -98,4 +94,9 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`ea230f7`](https://github.com/rmems/hybrid-fusion/commit/ea230f7) (package `0.3.0`, MSRV 1.99.0, through PR #70).*
+## Refresh references
+
+- Wiki updates by Codex (OpenAI).
+- [Source revision checked](https://github.com/rmems/hybrid-fusion/tree/c07eec7de98f02fad2461978cfceb4043e1b591d).
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/hybrid-fusion?branch=main).
+- [Dry-run placement](Execution-Plan#dry-run-placement) and [backend trait migration](Traits#implementing-the-fallible-transformer-boundary).

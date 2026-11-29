@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 ## Requirements
 
 Rust **1.99.0** or newer (`rust-version` applies to every build, with or without
@@ -20,7 +18,6 @@ hybrid-fusion = { git = "https://github.com/rmems/hybrid-fusion", branch = "main
 # Optional features:
 # hybrid-fusion = { git = "...", features = ["backends"] }
 # hybrid-fusion = { git = "...", features = ["neuromod"] }
-# hybrid-fusion = { git = "...", features = ["sentry", "backends"] }
 ```
 
 ## Trait-only wiring (production style)
@@ -43,10 +40,7 @@ unvalidated compatibility constructor.
 cargo run --features backends --example simple_hybrid    # SimpleTransformer + SimpleSnn mock
 cargo run --example hybrid_telemetry                      # no features
 cargo run --features neuromod --example neuromod_memory   # 16,384-in / 8-out NeuromodSnn, prints matrix payload
-SENTRY_DSN=https://...@... cargo run --features sentry --example sentry_init
 ```
-
-Empty/missing `SENTRY_DSN` → client disabled (no network).
 
 ## Develop
 
@@ -62,5 +56,3 @@ cargo test --manifest-path smoke/cortex-neuromod/Cargo.toml --locked
 - [Traits](Traits) · [HybridNetwork](HybridNetwork) · [Implementing Backends](Implementing-Backends)
 
 ---
-
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

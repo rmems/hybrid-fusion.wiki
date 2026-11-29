@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 `hybrid-fusion` is a **dual host** plus a **planning layer**:
 
 - `HybridNetwork<T: Transformer, S: SpikingNetwork>` — forward ANN → SNN.
@@ -24,7 +22,6 @@
 - Stage-graph planning and capability negotiation (no device management)
 - Neutral planning topology (`AnnTopology`, `SnnTopology`, `HybridTopology`, `TopologySource`) and plans compiled from it ([`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb), PR #59)
 - Config / output types; `GgufLoader` / `SafetensorsLoader` remain only as **deprecated** compatibility shims
-- Optional Sentry capture policy (runtime vs validation)
 
 ## Does not own
 
@@ -59,8 +56,7 @@ flowchart TD
     F -- yes --> G["global_step += 1 → HybridOutput"]
 ```
 
-Validation and contract errors are returned **without** Sentry capture and do not
-increment `global_step`. Only `snn.step` failures are captured.
+Validation and contract errors do not increment `global_step`. Backend errors propagate through the result.
 Mean-pooling runs twice conceptually: once for `embedding`, once inside the
 projector for `stimuli`.
 
@@ -108,5 +104,3 @@ See [Topology](Topology), [Execution Plan](Execution-Plan) and [Capability Negot
 - [HybridNetwork](HybridNetwork) · [Reverse Path](Reverse-Path) · [Ecosystem](Ecosystem)
 
 ---
-
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`506ff5b`](https://github.com/rmems/hybrid-fusion/commit/506ff5b574c715286b1329b8bc61177656344eeb) (package `0.3.0`, MSRV 1.99.0, through PR #59).*

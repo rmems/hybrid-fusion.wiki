@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 `ReverseHybridPath<R: ExpertRouter>` is the **dual host** alongside `HybridNetwork` (ANN → SNN): it orchestrates the reverse path — SNN activity → dense embedding → MoE route. Extracted from corinth-canal `Model` (the `projector` + `router` half of `forward_activity`). It does not own neuron dynamics or checkpoint I/O.
 
 ```text
@@ -42,7 +40,7 @@ let out: HybridOutput = path.forward_activity(&activity)?;
 
 - `new` rejects `n_neurons == 0` or `embed_dim == 0`.
 - `forward_activity` projects the activity, then routes through the `ExpertRouter` and fills `HybridOutput.expert_weights` / `selected_experts` / `routing_entropy`.
-- Weight-sum enforcement per the router contract: sums outside `WEIGHT_SUM_TOLERANCE` fail with `HybridError::InvalidConfig`; router errors propagate (no Sentry in this validation-heavy path).
+- Weight-sum enforcement per the router contract: sums outside `WEIGHT_SUM_TOLERANCE` fail with `HybridError::InvalidConfig`; router errors propagate.
 - The host increments `global_step` only after projection and routing succeed, and preserves it in `HybridOutput`.
 - Output: empty `stimuli`, `fired_neurons` = last non-empty spike step, `num_neurons = n_neurons`.
 - `execution_plan()` returns the `snn.activity → adapt.project_activity → moe.router` plan ([Execution Plan](Execution-Plan)).
@@ -55,5 +53,3 @@ let out: HybridOutput = path.forward_activity(&activity)?;
 - [Traits](Traits)
 
 ---
-
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`6a4920f`](https://github.com/rmems/hybrid-fusion/commit/6a4920f) (package `0.3.0`, MSRV 1.99.0, through PR #69).*

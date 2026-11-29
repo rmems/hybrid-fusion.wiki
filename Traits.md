@@ -2,14 +2,12 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 `src/traits.rs`
 
 ## `Transformer`
 
 ```rust
-fn hidden_states(&self, token_ids: &[u32]) -> Tensor;
+fn hidden_states(&self, token_ids: &[u32]) -> Result<Tensor>;
 fn dim(&self) -> usize;
 fn max_seq_len(&self) -> usize;
 fn param_count(&self) -> usize;
@@ -132,4 +130,8 @@ deprecated; they stay as legacy inventory helpers.
 
 ---
 
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*
+## Implementing the fallible transformer boundary
+
+`Transformer::hidden_states` returns `Result<Tensor>`. Update backend implementations to return the crate result type and propagate failures from runtime operations. For shapes or buffers derived from external input, construct the tensor with `Tensor::try_from_vec` or `Tensor::try_zeros`.
+
+[Transformer trait](https://github.com/rmems/hybrid-fusion/blob/c07eec7de98f02fad2461978cfceb4043e1b591d/src/traits.rs) | [Tensor constructors](https://github.com/rmems/hybrid-fusion/blob/c07eec7de98f02fad2461978cfceb4043e1b591d/src/tensor.rs)

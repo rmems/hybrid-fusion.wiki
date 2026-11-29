@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 `src/hybrid.rs`
 
 ```rust
@@ -39,7 +37,7 @@ Each pair must be non-zero and equal, else `HybridError::ConfigMismatch { field,
 It also requires a non-zero `num_neurons()` (`InvalidConfig`). Output population
 need not equal input width.
 
-## `forward` validation (returned without Sentry, counter unchanged)
+## `forward` validation
 
 | Check | Error |
 |-------|-------|
@@ -55,8 +53,7 @@ need not equal input width.
 
 ## Runtime failures
 
-- `snn.step` errors are captured via `telemetry::capture_error` (Sentry when the
-  feature is on) and returned.
+- Errors from `snn.step` propagate to the caller.
 - A fired ID `>= num_neurons()` returns `SnnSpikeOutOfRange { neuron, num_neurons }` and a
   neuron reported twice in one tick returns `SnnDuplicateSpike { neuron }`, both without
   incrementing `global_step` (the backend may already have advanced; no rollback is implied).
@@ -68,5 +65,3 @@ Stimuli length comes from **`snn.num_channels()`**; `try_new` makes it equal to
 `config.snn_input_channels`. With `new` they may differ (tests decouple them on purpose).
 
 ---
-
-*Refreshed 2026-10-25 by Wiki Keeper (Grok Bot) from code at `main` @ [`3c9acf5`](https://github.com/rmems/hybrid-fusion/commit/3c9acf5) (package `0.3.0`, MSRV 1.99.0, through PR #65).*
